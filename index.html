@@ -26,8 +26,8 @@
   <meta name="twitter:image" content="https://snode11.github.io/assets/social-preview.png">
   <meta name="twitter:image:alt" content="Eason Wu — AI undergraduate at BNBU. Computer vision, efficient machine learning, reinforcement learning, and scientific visualization on a cut-paper noticeboard.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=e604577e61ca">
-  <script src="site.js?v=f511e76f214b" defer></script>
+  <link rel="stylesheet" href="styles.css?v=db88d2a2d637">
+  <script src="site.js?v=e69076e87816" defer></script>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress-bar"></span></div>
@@ -52,7 +52,7 @@
       <div class="profile-links" aria-label="Elsewhere">
         <a href="https://github.com/snode11" target="_blank" rel="noopener noreferrer">GitHub <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
         <a href="https://www.linkedin.com/in/yichen-wu-0a6ba028a/" target="_blank" rel="noopener noreferrer">LinkedIn <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
-        <a href="mailto:easonwoo2005@hotmail.com">Email <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+        <a href="mailto:easonwoo2005@hotmail.com">Email</a>
       </div>
       <p class="profile-note">Learning, building,<br>and making systems visible.</p>
     </aside>
@@ -127,7 +127,12 @@
             <p class="project-mentor">Project lead: <a class="inline-link" href="https://www.math.cuhk.edu.hk/people/academic-staff/nengwan" target="_blank" rel="noopener noreferrer">Dr. Neng Wan</a></p>
             <p class="project-purpose">How much of a moving turbine blade can a camera or radar see? This project uses simulated turbines to study blade motion, sensor placement, differentiable blade modeling and the limits of shape estimates.</p>
             <p class="project-contribution"><strong>My contribution.</strong> I built the Blender frontend for replaying saved FAST.Farm results, reconstructed blades from camera images, led extension studies on the differentiable blade world model, worked on X100 radar simulation, and ran the early reinforcement-learning comparisons.</p>
-            <p class="tech-list">FAST.Farm / OpenFAST, Python / Blender, 3D reconstruction, MAPPO</p>
+            <ul class="tech-list" aria-label="Technologies and methods">
+              <li>FAST.Farm / OpenFAST</li>
+              <li>Python / Blender</li>
+              <li>3D reconstruction</li>
+              <li>MAPPO</li>
+            </ul>
             <p class="project-repo-status">Code &amp; extension v0.5.2.1: preparing for public release. <a class="inline-link" href="mailto:easonwoo2005@hotmail.com?subject=Wind%20Farm%20Visualization%20code%20request">Available on request</a></p>
           </div>
           <section class="project-preview" id="wind-workspace" aria-labelledby="wind-preview-heading">
@@ -161,7 +166,7 @@
             </div>
           </section>
           <details class="project-details wind-details">
-            <summary>Wind conditions, blade world model and X100 radar <img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
+            <summary><span class="summary-label">Wind conditions, blade world model and X100 radar</span><span class="summary-end"><span class="summary-badge">1 figure</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></span></summary>
             <div class="details-content">
               <div class="detail-group">
                 <h4>Wind direction, waves and loads</h4>
@@ -187,9 +192,10 @@
                 <p class="media-status">Geometric radar simulation. Model estimate.</p>
               </figcaption>
             </figure>
+            <button class="details-collapse" type="button">Collapse section <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></button>
           </details>
           <details class="project-details wind-details">
-            <summary>Blade reconstruction, cameras and early control experiments <img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
+            <summary><span class="summary-label">Blade reconstruction, cameras and early control experiments</span><span class="summary-end"><span class="summary-badge">1 screenshot</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></span></summary>
             <div class="details-content">
               <div class="detail-group">
                 <h4>Recovering shape from camera views</h4>
@@ -225,6 +231,7 @@
                 </figcaption>
               </figure>
             </section>
+            <button class="details-collapse" type="button">Collapse section <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></button>
           </details>
         </article>
 
@@ -237,10 +244,15 @@
             <p class="project-contribution"><strong>My contribution.</strong> I ran the 354-run CIFAR-100 conference-protocol study, 280-checkpoint scaling checks and Qwen2.5-1.5B LoRA online-selection benchmarks on our servers, prepared the journal-extension manuscript draft from my advisor’s proposal, and revised the research plans and reports.</p>
             <p class="project-result"><strong>How the study is set up.</strong> ResNet-18 runs share matched wall-clock time under the conference protocol, with 6 paired seeds. Each method is compared in two settings, CIFAR-100N human label noise and a clean long-tail split, on the 10,000-image official test set with 95% bootstrap intervals.</p>
             <p class="result-context">Results will be shared after publication.</p>
-            <p class="tech-list">PyTorch, Data pruning, ResNet-18 / ResNet-50, Qwen2.5 LoRA</p>
+            <ul class="tech-list" aria-label="Technologies and methods">
+              <li>PyTorch</li>
+              <li>Data pruning</li>
+              <li>ResNet-18 / ResNet-50</li>
+              <li>Qwen2.5 LoRA</li>
+            </ul>
           </div>
           <details class="project-details">
-            <summary>Scaling checks, protocol and LLM online selection <img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
+            <summary><span class="summary-label">Scaling checks, protocol and LLM online selection</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
             <div class="details-content">
               <div class="detail-group">
                 <h4>Checks across scales and baselines</h4>
@@ -255,6 +267,7 @@
                 <p>For <strong>Qwen2.5-1.5B LoRA</strong>, paired 45-minute runs on L40 GPUs compare keeping 1 in 4 samples by prefix score against equal-time full fine-tuning on validation NLL, with scoring overhead counted in step time. A paid-decision rule, committed before the runs, decides whether selection is worth its cost. These are development runs; confirmatory runs have not started.</p>
               </div>
             </div>
+            <button class="details-collapse" type="button">Collapse section <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></button>
           </details>
         </article>
 
@@ -272,10 +285,15 @@
             <p class="project-contribution"><strong>My contribution.</strong> I designed and implemented the multi-view and regional distillation frameworks, pre-registered and ran the 565-model controlled evaluation across Flowers-102, CUB-200 and FGVC-Aircraft, examined how BatchNorm statistics behave when crops are replayed during distillation, and built the prediction-inspection app.</p>
             <p class="project-result"><strong>How the study is set up.</strong> Conditions share matched training budgets and run with 5 seeds. The 125 paired contrasts were registered before a one-shot unlock of the official CUB-200 (5,794 images) and FGVC-Aircraft (3,333 images) test sets, and are reported with 20,000 stratified paired bootstrap resamples.</p>
             <p class="result-context">Results will be shared after publication.</p>
-            <p class="tech-list">Knowledge distillation, Controlled evaluation, BatchNorm analysis, Qwen3-VL LoRA</p>
+            <ul class="tech-list" aria-label="Technologies and methods">
+              <li>Knowledge distillation</li>
+              <li>Controlled evaluation</li>
+              <li>BatchNorm analysis</li>
+              <li>Qwen3-VL LoRA</li>
+            </ul>
           </div>
           <details class="project-details">
-            <summary>Methods, controls and tools <img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
+            <summary><span class="summary-label">Methods, controls and tools</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
             <div class="details-content">
               <div class="detail-group">
                 <h4>Controls that separate mechanisms</h4>
@@ -298,6 +316,7 @@
                 <p>I built a research app in React, TypeScript, Python and SQLite. In the Flowers workspace I can pick a class and a seed, then inspect photos where two teaching methods led the student to different answers. For two saved tomato cases, I can view the original photo, the crop and the model scores together.</p>
               </div>
             </div>
+            <button class="details-collapse" type="button">Collapse section <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></button>
           </details>
         </article>
 
@@ -313,10 +332,15 @@
             <p class="project-purpose">An offline-first prototype for visual place recognition and indoor navigation.</p>
             <p class="project-contribution"><strong>My contribution.</strong> I independently built the frozen-DINOv2 pipeline, 55-way place classifier, navigation graphs, and Android/Unity AR integration.</p>
             <p class="project-result"><strong>Evaluation.</strong> On 330 held-out images covering all 55 locations: <strong>82.42% Top-1 (272/330)</strong> and <strong>92.73% Top-3 (306/330)</strong>.</p>
-            <p class="tech-list">DINOv2, Place classification, Navigation graphs, Android / Unity AR</p>
+            <ul class="tech-list" aria-label="Technologies and methods">
+              <li>DINOv2</li>
+              <li>Place classification</li>
+              <li>Navigation graphs</li>
+              <li>Android / Unity AR</li>
+            </ul>
           </div>
           <details class="project-details">
-              <summary>Training, evaluation and AR routing <img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
+              <summary><span class="summary-label">Training, evaluation and AR routing</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
               <div class="details-content">
                 <div class="detail-group">
                   <h4>Training setup</h4>
@@ -331,6 +355,7 @@
                   <p>The classifier proposes a location. Android uses Dijkstra’s algorithm to plan a route through confirmed doorways and floor connections. AprilTags align the map with the camera view, and ARCore tracks movement from there. The reported image scores measure place recognition.</p>
                 </div>
               </div>
+              <button class="details-collapse" type="button">Collapse section <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></button>
           </details>
         </article>
 
@@ -432,7 +457,10 @@
       <section class="content-section contact-section" id="contact" aria-labelledby="contact-heading">
         <h2 id="contact-heading">Let's connect.</h2>
         <p>For conversations about AI research, visualization, or my project work:</p>
-        <a class="email-link" href="mailto:easonwoo2005@hotmail.com">easonwoo2005@hotmail.com <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+        <div class="contact-email-row">
+          <a class="email-link" href="mailto:easonwoo2005@hotmail.com">easonwoo2005@hotmail.com</a>
+          <button class="copy-email-btn" type="button" data-copy-email="easonwoo2005@hotmail.com">Copy email</button>
+        </div>
         <p class="copy-status" role="status"></p>
         <div class="contact-socials">
           <a href="https://github.com/snode11" target="_blank" rel="noopener noreferrer">GitHub <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
@@ -449,8 +477,9 @@
   </div>
   <nav class="reading-nav" aria-label="Reading shortcuts" hidden>
     <a href="#projects">Projects</a>
+    <a href="#background">Background</a>
     <a href="#contact">Contact</a>
-    <a href="#top">Back to top</a>
+    <a href="#top" aria-label="Back to top">Top <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></a>
   </nav>
   <dialog class="image-viewer" aria-labelledby="image-viewer-title" aria-describedby="image-viewer-help image-viewer-caption">
     <div class="image-viewer-heading">
@@ -458,8 +487,15 @@
       <form method="dialog"><button type="submit" autofocus>Close</button></form>
     </div>
     <div class="image-viewer-toolbar">
-      <button class="image-viewer-size" type="button" aria-pressed="false" disabled>Actual size</button>
-      <a class="text-link image-viewer-original" href="assets/wind-manual-control.webp" target="_blank" rel="noopener noreferrer"><span class="image-viewer-original-label">Open original image</span> <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+      <div class="image-viewer-nav" role="group" aria-label="Screenshot navigation">
+        <button class="image-viewer-prev" type="button" aria-label="Previous screenshot"><img class="ui-icon icon-prev" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"> Prev</button>
+        <span class="image-viewer-count" aria-live="polite">1 / 4</span>
+        <button class="image-viewer-next" type="button" aria-label="Next screenshot">Next <img class="ui-icon icon-next" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></button>
+      </div>
+      <div class="image-viewer-actions">
+        <button class="image-viewer-size" type="button" aria-pressed="false" disabled>Actual size</button>
+        <a class="text-link image-viewer-original" href="assets/wind-manual-control.webp" target="_blank" rel="noopener noreferrer"><span class="image-viewer-original-label">Open original image</span> <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+      </div>
     </div>
     <p id="image-viewer-help" role="status">Loading the full-resolution image.</p>
     <div class="image-viewer-viewport" tabindex="0" role="region" aria-label="Screenshot preview" aria-busy="true">
