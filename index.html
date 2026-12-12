@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="color-scheme" content="only light">
   <meta name="darkreader-lock">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Eason Wu — Artificial Intelligence undergraduate at BNBU, researching computer vision, efficient machine learning, reinforcement learning, and scientific visualization.">
   <meta name="theme-color" content="#174a3b">
   <title>Eason Wu · AI &amp; Visualization</title>
@@ -26,44 +26,176 @@
   <meta name="twitter:image" content="https://snode11.github.io/assets/social-preview.png">
   <meta name="twitter:image:alt" content="Eason Wu — AI undergraduate at BNBU. Computer vision, efficient machine learning, reinforcement learning, and scientific visualization on a cut-paper noticeboard.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=db88d2a2d637">
-  <script src="site.js?v=e69076e87816" defer></script>
+  <link rel="stylesheet" href="styles.css?v=ae5430329b57">
+  <script src="site.js?v=f0716cba3602" defer></script>
+  <script src="scenes.js?v=bb4de1a8fcb0" defer></script>
 </head>
 <body>
+  <svg class="svg-shared-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="paper-grain" patternUnits="userSpaceOnUse" width="320" height="320">
+        <image href="assets/noticeboard-paper.webp" width="320" height="320" preserveAspectRatio="xMidYMid slice" />
+      </pattern>
+      <filter id="paper-shadow" x="-15%" y="-15%" width="135%" height="135%">
+        <feDropShadow dx="2" dy="4" stdDeviation="3.2" flood-color="#0a281d" flood-opacity="0.24" />
+      </filter>
+      <filter id="paper-shadow-soft" x="-15%" y="-15%" width="135%" height="135%">
+        <feDropShadow dx="1.5" dy="2.5" stdDeviation="2.2" flood-color="#0b281c" flood-opacity="0.18" />
+      </filter>
+      <filter id="paper-shadow-lifted" x="-20%" y="-20%" width="145%" height="145%">
+        <feDropShadow dx="4" dy="10" stdDeviation="7" flood-color="#0b281c" flood-opacity="0.28" />
+      </filter>
+    </defs>
+  </svg>
+
   <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress-bar"></span></div>
   <a class="skip-link" href="#main">Skip to content</a>
+
   <div class="site-layout" id="top">
     <aside class="profile" aria-label="Profile and navigation">
-      <div class="identity">
-        <div class="identity-copy">
-          <h1>Eason Wu</h1>
-          <p class="role">Artificial Intelligence undergraduate</p>
-          <p class="affiliation"><a class="inline-link" href="https://www.bnbu.edu.cn/en/" target="_blank" rel="noopener noreferrer">BNBU</a> <span aria-hidden="true">·</span> Class of 2027</p>
+      <!-- Layered cut-paper noticeboard backdrop with depth parallax, gentle pine sway, clouds, time-of-day tint, and snow peak trigger -->
+      <div class="board-scene" data-time-of-day="day" aria-hidden="true">
+        <div class="board-ambient-wash"></div>
+        <div class="board-stars">
+          <span class="board-star" style="left:11%;top:4.5%"></span>
+          <span class="board-star" style="left:28%;top:2.8%"></span>
+          <span class="board-star" style="left:44%;top:5.2%"></span>
+          <span class="board-star" style="left:61%;top:2.2%"></span>
+          <span class="board-star" style="left:82%;top:3.6%"></span>
+          <span class="board-star" style="left:91%;top:7.4%"></span>
+          <span class="board-star" style="left:19%;top:9.5%"></span>
+        </div>
+
+        <svg class="board-layer board-layer-far" viewBox="0 0 360 900" preserveAspectRatio="xMidYMin slice">
+          <g class="board-clouds">
+            <path class="board-cloud board-cloud-1" d="M-85,56 C-76,40 -54,36 -41,46 C-34,37 -16,38 -10,49 C2,47 12,55 10,63 L-89,63 Z" fill="#efe9db" opacity="0.22" />
+            <path class="board-cloud board-cloud-2" d="M-110,92 C-102,80 -86,78 -76,85 C-68,78 -54,80 -49,89 C-38,88 -30,94 -32,100 L-114,100 Z" fill="#efe9db" opacity="0.16" />
+          </g>
+          <!-- Snow-capped mountains matching the cut-paper silhouette -->
+          <g class="board-mountains" filter="url(#paper-shadow-soft)">
+            <polygon points="-14,116 44,44 106,116" fill="#215543" />
+            <polygon points="44,44 21,67 34,63 45,73 57,62 72,68" fill="#f0ebe0" />
+            <polygon points="184,118 274,20 374,118" fill="#1e513f" />
+            <polygon points="274,20 202,65 227,59 235,70 256,57 271,71 290,56 310,69 318,57 348,66" fill="#f1ece1" />
+          </g>
+        </svg>
+
+        <svg class="board-layer board-layer-mid" viewBox="0 0 360 900" preserveAspectRatio="xMidYMin slice">
+          <!-- Mid-ground forest ridge (seamless lower blend) & independent cut-paper pine trees -->
+          <path d="M-10,122 Q105,102 205,113 T370,120 L370,128 Q260,122 165,126 T-10,128 Z" fill="#1b4f3d" opacity="0.55" />
+          <g class="board-pine pine-top-1" data-pine-origin="48,125" filter="url(#paper-shadow-soft)">
+            <polygon points="48,57 26,88 38,86 21,111 36,109 18,129 78,129 60,109 75,111 58,86 70,88" fill="#2d6c45" />
+          </g>
+          <g class="board-pine pine-top-2" data-pine-origin="88,120" filter="url(#paper-shadow-soft)">
+            <polygon points="88,69 73,92 81,91 68,110 78,109 67,122 109,122 98,109 108,110 95,91 103,92" fill="#29633f" />
+          </g>
+          <g class="board-pine pine-top-3" data-pine-origin="207,118" filter="url(#paper-shadow-soft)">
+            <polygon points="207,69 191,92 199,91 187,112 227,112 215,91 223,92" fill="#2a6641" />
+          </g>
+          <g class="board-pine pine-top-4" data-pine-origin="240,120" filter="url(#paper-shadow-soft)">
+            <polygon points="240,80 227,99 234,98 223,118 257,118 246,98 253,99" fill="#317047" />
+          </g>
+          <g class="board-pine pine-top-5" data-pine-origin="321,126" filter="url(#paper-shadow-soft)">
+            <polygon points="321,63 301,92 311,91 296,114 309,113 295,129 347,129 333,113 346,114 331,91 341,92" fill="#2d6b44" />
+          </g>
+        </svg>
+
+        <svg class="board-layer board-layer-front" viewBox="0 0 360 900" preserveAspectRatio="xMidYMax slice">
+          <!-- Bottom snowdrift & snowy foreground pines -->
+          <path d="M-10,874 Q82,844 176,862 T370,884 L370,910 L-10,910 Z" fill="#e8e2d4" filter="url(#paper-shadow-soft)" />
+          <g class="board-pine pine-front-2" data-pine-origin="122,874" filter="url(#paper-shadow-soft)">
+            <polygon points="122,764 96,812 108,810 88,846 102,844 82,878 162,878 142,844 156,846 136,810 148,812" fill="#2b6741" />
+            <path d="M122,794 L104,812 Q111,819 117,812 Q123,820 129,813 Q135,819 142,812 Z" fill="#efeae0" />
+            <path d="M122,832 L96,850 Q106,860 115,850 Q123,861 132,850 Q141,859 149,850 Z" fill="#efeae0" />
+          </g>
+          <g class="board-pine pine-front-1" data-pine-origin="52,884" filter="url(#paper-shadow)">
+            <polygon points="52,704 18,765 34,762 11,812 29,809 3,854 24,851 0,888 106,888 82,851 101,854 75,809 93,812 70,762 86,765" fill="#2f6f46" />
+            <path d="M52,744 L29,767 Q38,777 46,767 Q53,778 62,767 Q70,776 78,766 Z" fill="#f1ece2" />
+            <path d="M52,790 L21,815 Q32,827 42,816 Q52,829 63,816 Q74,827 84,815 Z" fill="#f1ece2" />
+            <path d="M52,838 L12,862 Q24,874 36,863 Q48,875 61,863 Q73,874 88,862 Z" fill="#f1ece2" />
+          </g>
+        </svg>
+
+        <div class="board-snow-layer" aria-hidden="true"></div>
+      </div>
+
+      <!-- Subtle clickable snow-peak trigger for the snowflake easter egg -->
+      <button class="mountain-trigger" type="button" aria-label="Tap snowy peaks for a gentle paper snowfall" title="Snowy peaks"></button>
+
+      <div class="profile-inner">
+        <div class="identity">
+          <div class="identity-copy">
+            <h1>Eason Wu</h1>
+            <p class="role">Artificial Intelligence undergraduate</p>
+            <p class="affiliation"><a class="inline-link" href="https://www.bnbu.edu.cn/en/" target="_blank" rel="noopener noreferrer">BNBU</a> <span aria-hidden="true">·</span> Class of 2027</p>
+          </div>
+        </div>
+
+        <nav class="section-nav" aria-label="On this page">
+          <div class="nav-tab-wrap" data-tab-index="0">
+            <a class="nav-tab" href="#about" aria-current="location">About<span aria-hidden="true">01</span></a>
+            <button class="nav-pin" type="button" tabindex="-1" aria-hidden="true" title="Push-pin"></button>
+          </div>
+          <div class="nav-tab-wrap" data-tab-index="1">
+            <a class="nav-tab" href="#projects">Selected work<span aria-hidden="true">02</span></a>
+            <button class="nav-pin" type="button" tabindex="-1" aria-hidden="true" title="Push-pin"></button>
+          </div>
+          <div class="nav-tab-wrap" data-tab-index="2">
+            <a class="nav-tab" href="#background">Background<span aria-hidden="true">03</span></a>
+            <button class="nav-pin" type="button" tabindex="-1" aria-hidden="true" title="Push-pin"></button>
+          </div>
+          <div class="nav-tab-wrap" data-tab-index="3">
+            <a class="nav-tab" href="#contact">Contact<span aria-hidden="true">04</span></a>
+            <button class="nav-pin" type="button" tabindex="-1" aria-hidden="true" title="Push-pin"></button>
+          </div>
+        </nav>
+
+        <div class="profile-links" aria-label="Elsewhere">
+          <a href="https://github.com/snode11" target="_blank" rel="noopener noreferrer">GitHub <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+          <a href="https://www.linkedin.com/in/yichen-wu-0a6ba028a/" target="_blank" rel="noopener noreferrer">LinkedIn <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+          <a href="mailto:easonwoo2005@hotmail.com">Email</a>
+          <button class="motion-toggle motion-toggle-mobile" type="button" aria-pressed="false" hidden>
+            <span class="motion-toggle-dot" aria-hidden="true"></span>
+            <span class="motion-toggle-label">Pause motion</span>
+          </button>
+        </div>
+
+        <div class="profile-bottom">
+          <p class="profile-note">Learning, building,<br>and making systems visible.</p>
+          <button class="motion-toggle motion-toggle-desktop" type="button" aria-pressed="false" hidden>
+            <span class="motion-toggle-dot" aria-hidden="true"></span>
+            <span class="motion-toggle-label">Pause motion</span>
+          </button>
         </div>
       </div>
-
-      <nav class="section-nav" aria-label="On this page">
-        <a href="#about" aria-current="location">About<span aria-hidden="true">01</span></a>
-        <a href="#projects">Selected work<span aria-hidden="true">02</span></a>
-        <a href="#background">Background<span aria-hidden="true">03</span></a>
-        <a href="#contact">Contact<span aria-hidden="true">04</span></a>
-      </nav>
-
-      <div class="profile-links" aria-label="Elsewhere">
-        <a href="https://github.com/snode11" target="_blank" rel="noopener noreferrer">GitHub <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
-        <a href="https://www.linkedin.com/in/yichen-wu-0a6ba028a/" target="_blank" rel="noopener noreferrer">LinkedIn <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
-        <a href="mailto:easonwoo2005@hotmail.com">Email</a>
-      </div>
-      <p class="profile-note">Learning, building,<br>and making systems visible.</p>
     </aside>
 
     <main id="main">
       <section class="about-section" id="about" aria-labelledby="about-heading">
         <h2 id="about-heading" class="intro-heading">Hi, I'm Eason.</h2>
         <p class="intro">I study artificial intelligence at <strong><a class="inline-link" href="https://www.bnbu.edu.cn/en/" target="_blank" rel="noopener noreferrer">BNBU</a></strong>, with interests in computer vision, efficient machine learning, and reinforcement learning.</p>
-        <div class="current-note">
+        <div class="current-note" aria-label="Current research directions">
           <span class="current-label">Currently</span>
-          <p>I’m studying crop-level distillation for fine-grained recognition in <a href="#leaflab">LeafLab</a>, evaluating dynamic data pruning in <a href="#orderdp">OrderDP</a>, and modeling <a href="#wind-farm">wind-turbine blades</a> through camera reconstruction and differentiable simulation.</p>
+          <ul class="current-list">
+            <li>
+              <a class="current-link" href="#leaflab">
+                <svg class="current-glyph" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4,16 C5,9 9,5 16,4 C15,11 11,15 4,16 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4,16 L12,8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span class="current-text"><strong>LeafLab</strong> — Crop-level distillation for fine-grained recognition</span>
+              </a>
+            </li>
+            <li>
+              <a class="current-link" href="#orderdp">
+                <svg class="current-glyph" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="3" y="6" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7,6 V4.5 A1.5,1.5 0 0 1 8.5,3 H15.5 A1.5,1.5 0 0 1 17,4.5 V11.5 A1.5,1.5 0 0 1 15.5,13 H13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                <span class="current-text"><strong>OrderDP</strong> — Dynamic data pruning and online selection</span>
+              </a>
+            </li>
+            <li>
+              <a class="current-link" href="#wind-farm">
+                <svg class="current-glyph" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><line x1="10" y1="9" x2="10" y2="18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10,9 L10,2.5 M10,9 L15.5,12.2 M10,9 L4.5,12.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="9" r="1.8" fill="currentColor"/></svg>
+                <span class="current-text"><strong>Wind Farm</strong> — Blade reconstruction and differentiable simulation</span>
+              </a>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -85,46 +217,159 @@
           <h3 id="manuscripts-heading">Manuscripts</h3>
           <ol class="manuscript-list">
             <li class="manuscript-item">
-              <span class="education-marker" aria-hidden="true"></span>
-              <div>
+              <span class="education-marker marker-review" aria-hidden="true"></span>
+              <div class="manuscript-body">
                 <h4>Order-RFT: Gradient Alignment and Age-Aware Data Selection for Efficient Reinforcement Fine-Tuning</h4>
-                <p class="manuscript-meta"><span class="manuscript-status status-review">Under review</span> Co-author, submitted to CVPR 2027</p>
+                <p class="manuscript-meta"><span class="manuscript-status status-review">Under review</span> <span class="manuscript-detail">Co-author, submitted to CVPR 2027</span></p>
               </div>
             </li>
             <li class="manuscript-item">
               <span class="education-marker" aria-hidden="true"></span>
-              <div>
+              <div class="manuscript-body">
                 <h4>What Crop-Level Teacher Supervision Actually Transfers: A Controlled Empirical Study in Fine-Grained Recognition</h4>
-                <p class="manuscript-meta"><span class="manuscript-status status-prep">In preparation</span> <a href="#leaflab">LeafLab</a> empirical study, preparing for IJCAI 2027</p>
+                <p class="manuscript-meta"><span class="manuscript-status status-prep">In preparation</span> <span class="manuscript-detail">Empirical study, preparing for IJCAI 2027</span> <a class="manuscript-jump" href="#leaflab">LeafLab project</a></p>
               </div>
             </li>
             <li class="manuscript-item">
               <span class="education-marker" aria-hidden="true"></span>
-              <div>
+              <div class="manuscript-body">
                 <h4>OrderDP Beyond Top-<em>q</em>: Outlier Amplification and Retention-Aware Rank Replacement</h4>
-                <p class="manuscript-meta"><span class="manuscript-status status-prep">In preparation</span> <a href="#orderdp">OrderDP</a> extension with <a class="inline-link" href="https://www.bnbu.edu.cn/en/info/1482/13638.htm" target="_blank" rel="noopener noreferrer">Prof. Tieyong Zeng</a>, preparing for IEEE TPAMI</p>
+                <p class="manuscript-meta"><span class="manuscript-status status-prep">In preparation</span> <span class="manuscript-detail">Extension with <a class="inline-link" href="https://www.bnbu.edu.cn/en/info/1482/13638.htm" target="_blank" rel="noopener noreferrer">Prof. Tieyong Zeng</a>, preparing for IEEE TPAMI</span> <a class="manuscript-jump" href="#orderdp">OrderDP project</a></p>
               </div>
             </li>
             <li class="manuscript-item">
               <span class="education-marker" aria-hidden="true"></span>
-              <div>
+              <div class="manuscript-body">
                 <h4>How Much Is Online Data Selection Worth? Measuring the Headroom for Paid Decisions in Language Model Fine-Tuning</h4>
-                <p class="manuscript-meta"><span class="manuscript-status status-prep">In preparation</span> <a href="#orderdp">OrderDP</a> LLM online-selection study, preparing for ICML 2027</p>
+                <p class="manuscript-meta"><span class="manuscript-status status-prep">In preparation</span> <span class="manuscript-detail">LLM online-selection study, preparing for ICML 2027</span> <a class="manuscript-jump" href="#orderdp">OrderDP project</a></p>
               </div>
             </li>
           </ol>
         </section>
 
+        <!-- ==================== WIND FARM ==================== -->
         <article class="project" id="wind-farm" aria-labelledby="wind-heading">
-          <figure class="project-art">
-            <img src="assets/noticeboard-wind.webp" alt="Cut-paper illustration of three wind turbines among green hills and pine trees" width="1120" height="701">
-            <figcaption>Concept illustration</figcaption>
+          <figure class="project-art" data-scene="wind">
+            <div class="diorama-stage diorama-wind" role="img" aria-label="Interactive cut-paper concept illustration of three wind turbines rotating over layered green hills and pines with drifting clouds">
+              <svg class="diorama-svg" viewBox="0 0 1120 700" width="1120" height="700" focusable="false">
+                <!-- Sky paper -->
+                <rect width="1120" height="700" fill="#4aa0d4" />
+                <rect class="wind-sky-shade" width="1120" height="700" fill="#183b54" opacity="0" />
+
+                <!-- Drifting paper clouds -->
+                <g class="wind-clouds" data-depth="0.25" filter="url(#paper-shadow-soft)">
+                  <path class="wind-cloud" data-cloud="0" d="M-20,210 C-10,148 34,116 84,126 C114,132 132,150 140,166 C164,158 192,172 198,194 C224,192 248,208 248,224 L-24,228 Z" fill="#f3eee3" />
+                  <path class="wind-cloud" data-cloud="1" d="M842,164 C854,130 882,110 916,114 C942,117 959,130 968,144 C988,138 1014,148 1022,164 C1044,164 1064,174 1066,184 L836,184 Z" fill="#f3eee3" />
+                  <path class="wind-cloud" data-cloud="2" d="M1012,306 C1026,282 1048,272 1072,276 C1084,262 1106,258 1128,270 L1134,312 L1006,312 Z" fill="#f1ece1" />
+                </g>
+
+                <!-- Far rolling hills -->
+                <g class="wind-layer-far" data-depth="0.35" filter="url(#paper-shadow-soft)">
+                  <path d="M-20,382 Q125,316 285,372 T645,495 L645,710 L-20,710 Z" fill="#2f744b" />
+                  <path d="M510,505 Q730,380 945,392 T1145,455 L1145,710 L510,710 Z" fill="#32784d" />
+                  <path d="M365,532 Q515,472 675,522 T845,580 L845,710 L365,710 Z" fill="#235b3c" />
+                </g>
+
+                <!-- Center distant turbine (behind mid hills) -->
+                <g class="wind-turbine-mid" data-depth="0.52">
+                  <polygon points="577,378 585,378 591,516 571,516" fill="#f2ede2" filter="url(#paper-shadow-soft)" />
+                  <polygon points="581,378 585,378 591,516 581,516" fill="#dfd8c9" opacity="0.45" />
+                  <g class="wind-rotor" data-turbine="1" data-cx="581" data-cy="378" data-speed="0.78" data-phase="16" filter="url(#paper-shadow-soft)">
+                    <path d="M581,378 L576,348 L567,274 C567,269 573,268 576,274 L591,346 Z" fill="#f4efe5" />
+                    <path d="M581,378 L576,348 L567,274 C567,269 573,268 576,274 L591,346 Z" fill="#f4efe5" transform="rotate(120 581 378)" />
+                    <path d="M581,378 L576,348 L567,274 C567,269 573,268 576,274 L591,346 Z" fill="#f4efe5" transform="rotate(240 581 378)" />
+                  </g>
+                  <circle cx="581" cy="378" r="13.5" fill="#f3eee3" filter="url(#paper-shadow-soft)" />
+                  <circle cx="581" cy="378" r="7.5" fill="#e4ddcf" opacity="0.55" />
+                </g>
+
+                <!-- Left large turbine & Right medium-large turbine -->
+                <g class="wind-turbines-near" data-depth="0.72">
+                  <!-- Left turbine -->
+                  <polygon points="347,242 365,242 376,515 335,515" fill="#f3eee4" filter="url(#paper-shadow)" />
+                  <polygon points="356,242 365,242 376,515 356,515" fill="#dfd8c8" opacity="0.45" />
+                  <g class="wind-rotor" data-turbine="0" data-cx="356" data-cy="242" data-speed="0.54" data-phase="-14" filter="url(#paper-shadow)">
+                    <path d="M356,242 L348,195 L359,74 C361,66 371,67 371,76 L376,192 Z" fill="#f6f2e8" />
+                    <path d="M356,242 L348,195 L359,74 C361,66 371,67 371,76 L376,192 Z" fill="#f6f2e8" transform="rotate(120 356 242)" />
+                    <path d="M356,242 L348,195 L359,74 C361,66 371,67 371,76 L376,192 Z" fill="#f6f2e8" transform="rotate(240 356 242)" />
+                  </g>
+                  <circle cx="356" cy="242" r="21" fill="#f4efe5" filter="url(#paper-shadow-soft)" />
+                  <circle cx="356" cy="242" r="11" fill="#e4ddce" opacity="0.5" />
+
+                  <!-- Right turbine -->
+                  <polygon points="835,308 851,308 860,545 826,545" fill="#f3eee4" filter="url(#paper-shadow)" />
+                  <polygon points="843,308 851,308 860,545 843,545" fill="#dfd8c8" opacity="0.45" />
+                  <g class="wind-rotor" data-turbine="2" data-cx="843" data-cy="308" data-speed="0.65" data-phase="34" filter="url(#paper-shadow)">
+                    <path d="M843,308 L836,266 L852,162 C854,155 863,156 863,164 L861,264 Z" fill="#f6f2e8" />
+                    <path d="M843,308 L836,266 L852,162 C854,155 863,156 863,164 L861,264 Z" fill="#f6f2e8" transform="rotate(120 843 308)" />
+                    <path d="M843,308 L836,266 L852,162 C854,155 863,156 863,164 L861,264 Z" fill="#f6f2e8" transform="rotate(240 843 308)" />
+                  </g>
+                  <circle cx="843" cy="308" r="18.5" fill="#f4efe5" filter="url(#paper-shadow-soft)" />
+                  <circle cx="843" cy="308" r="9.5" fill="#e4ddce" opacity="0.5" />
+                </g>
+
+                <!-- Mid-ground meadow hills -->
+                <g class="wind-layer-midhills" data-depth="0.82" filter="url(#paper-shadow)">
+                  <path d="M-20,518 Q185,468 380,508 T745,622 L745,710 L-20,710 Z" fill="#5fa14b" />
+                  <path d="M350,645 Q665,532 955,514 T1145,546 L1145,710 L350,710 Z" fill="#68aa4e" />
+                </g>
+
+                <!-- Pine trees swaying from their roots -->
+                <g class="wind-pines" data-depth="0.95" filter="url(#paper-shadow)">
+                  <g class="wind-pine" data-origin="58,618" data-phase="0">
+                    <polygon points="58,342 18,418 39,414 2,494 27,489 -14,578 14,573 -18,622 134,622 104,573 128,578 88,489 112,494 76,414 98,418" fill="#1e4e31" />
+                  </g>
+                  <g class="wind-pine" data-origin="178,616" data-phase="1.4">
+                    <polygon points="178,438 146,502 162,499 135,562 153,558 124,618 232,618 203,558 221,562 194,499 210,502" fill="#235737" />
+                  </g>
+                  <g class="wind-pine" data-origin="948,628" data-phase="2.3">
+                    <polygon points="948,462 918,522 932,519 906,576 922,573 896,630 1000,630 974,573 990,576 964,519 978,522" fill="#225436" />
+                  </g>
+                  <g class="wind-pine" data-origin="1032,630" data-phase="0.7">
+                    <polygon points="1032,388 994,458 1014,454 978,528 1002,524 962,600 988,596 958,632 1106,632 1076,596 1102,600 1062,524 1086,528 1050,454 1070,458" fill="#1b492e" />
+                  </g>
+                </g>
+
+                <!-- Foreground grass hills & subtle wind-swayed grass blades -->
+                <g class="wind-layer-fg" data-depth="1.15" filter="url(#paper-shadow)">
+                  <path d="M-20,612 Q165,575 372,626 T760,715 L-20,715 Z" fill="#5da04a" />
+                  <path d="M445,715 Q765,585 1145,620 L1145,715 Z" fill="#4f8e42" />
+                  <g class="wind-grass" data-origin="260,620">
+                    <path d="M250,624 Q246,606 254,598 M260,625 Q261,605 270,596 M270,626 Q276,608 286,604" fill="none" stroke="#3c7736" stroke-width="4" stroke-linecap="round" />
+                  </g>
+                  <g class="wind-grass" data-origin="760,625">
+                    <path d="M748,628 Q744,611 753,604 M760,628 Q761,609 770,601 M771,629 Q777,613 786,609" fill="none" stroke="#366c31" stroke-width="4" stroke-linecap="round" />
+                  </g>
+                </g>
+
+                <!-- Restrained hand-drawn wind streaks (visible softly on hover or gust) -->
+                <g class="wind-streaks" fill="none" stroke="#f7f2e6" stroke-linecap="round" opacity="0">
+                  <path class="wind-streak wind-streak-1" d="M120,170 C245,154 350,184 495,166" stroke-width="5" stroke-dasharray="14 14 70 24" />
+                  <path class="wind-streak wind-streak-2" d="M590,235 C725,218 825,246 965,228" stroke-width="4.5" stroke-dasharray="56 16 24 20" />
+                  <path class="wind-streak wind-streak-3" d="M235,346 C340,334 420,356 525,342" stroke-width="4" stroke-dasharray="44 18 18 16" />
+                </g>
+
+                <!-- Paper fiber texture multiply pass -->
+                <rect width="1120" height="700" fill="url(#paper-grain)" class="paper-grain-pass" />
+              </svg>
+            </div>
+            <figcaption class="diorama-caption">
+              <span class="caption-label">Concept illustration</span>
+              <div class="diorama-controls">
+                <button class="scene-btn" type="button" data-wind-gust>Trigger gust</button>
+              </div>
+              <span class="scene-status sr-only" role="status" aria-live="polite"></span>
+            </figcaption>
           </figure>
-          <div class="project-copy">
+
+          <header class="project-header">
             <h3 id="wind-heading">Wind Farm Visualization</h3>
             <p class="project-domain">Simulation, blade reconstruction &amp; sensing</p>
             <p class="project-meta">Visiting Student, <a class="inline-link" href="https://www.cuhk.edu.hk/english/" target="_blank" rel="noopener noreferrer">CUHK</a><span class="meta-date">Since August 2026</span></p>
             <p class="project-mentor">Project lead: <a class="inline-link" href="https://www.math.cuhk.edu.hk/people/academic-staff/nengwan" target="_blank" rel="noopener noreferrer">Dr. Neng Wan</a></p>
+          </header>
+
+          <div class="project-body">
             <p class="project-purpose">How much of a moving turbine blade can a camera or radar see? This project uses simulated turbines to study blade motion, sensor placement, differentiable blade modeling and the limits of shape estimates.</p>
             <p class="project-contribution"><strong>My contribution.</strong> I built the Blender frontend for replaying saved FAST.Farm results, reconstructed blades from camera images, led extension studies on the differentiable blade world model, worked on X100 radar simulation, and ran the early reinforcement-learning comparisons.</p>
             <ul class="tech-list" aria-label="Technologies and methods">
@@ -135,6 +380,7 @@
             </ul>
             <p class="project-repo-status">Code &amp; extension v0.5.2.1: preparing for public release. <a class="inline-link" href="mailto:easonwoo2005@hotmail.com?subject=Wind%20Farm%20Visualization%20code%20request">Available on request</a></p>
           </div>
+
           <section class="project-preview" id="wind-workspace" aria-labelledby="wind-preview-heading">
             <div class="gallery-heading">
               <h4 id="wind-preview-heading">Inside the Blender workspace</h4>
@@ -165,6 +411,7 @@
               </figure>
             </div>
           </section>
+
           <details class="project-details wind-details">
             <summary><span class="summary-label">Wind conditions, blade world model and X100 radar</span><span class="summary-end"><span class="summary-badge">1 figure</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></span></summary>
             <div class="details-content">
@@ -194,6 +441,7 @@
             </figure>
             <button class="details-collapse" type="button">Collapse section <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></button>
           </details>
+
           <details class="project-details wind-details">
             <summary><span class="summary-label">Blade reconstruction, cameras and early control experiments</span><span class="summary-end"><span class="summary-badge">1 screenshot</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></span></summary>
             <div class="details-content">
@@ -235,11 +483,152 @@
           </details>
         </article>
 
-        <article class="project project-study" id="orderdp" aria-labelledby="orderdp-heading">
-          <div class="project-copy">
+        <!-- ==================== ORDERDP ==================== -->
+        <article class="project" id="orderdp" aria-labelledby="orderdp-heading">
+          <figure class="project-art" data-scene="orderdp" data-state="all">
+            <div class="diorama-stage diorama-orderdp" role="img" aria-label="Interactive cut-paper concept illustration of dynamic data pruning: six sample cards rearrange when selecting by loss to highlight both a cloud-occluded plane (hard example) and a boat mislabeled as a plane (mislabeled example)">
+              <svg class="diorama-svg" viewBox="0 0 1120 700" width="1120" height="700" focusable="false">
+                <!-- Kraft paper worktable -->
+                <rect width="1120" height="700" fill="#e5d9be" />
+                <!-- Subtle sorting zone shown when selected -->
+                <g class="orderdp-zone">
+                  <rect x="64" y="34" width="992" height="422" rx="10" fill="#f3ebd8" fill-opacity="0.56" stroke="#8a7e64" stroke-width="3" stroke-dasharray="14 10" />
+                  <rect x="304" y="16" width="512" height="44" rx="4" fill="#f4cf64" filter="url(#paper-shadow-soft)" />
+                  <text x="560" y="45" text-anchor="middle" fill="#17382b" font-family="Nunito Sans, sans-serif" font-size="22" font-weight="700">High-loss selection captures both:</text>
+                </g>
+
+                <!-- Deferred tray line -->
+                <g class="orderdp-tray">
+                  <text x="560" y="492" text-anchor="middle" fill="#5b5a4b" font-family="Nunito Sans, sans-serif" font-size="19" font-weight="700">Lower-loss samples (skipped this pass)</text>
+                </g>
+
+                <!-- Sample Card 0: Clear Plane (low loss) -->
+                <g class="sample-card sample-low" data-card="0">
+                  <g class="sample-card-inner" filter="url(#paper-shadow)">
+                    <rect x="-125" y="-105" width="250" height="210" rx="5" fill="#faf5e9" stroke="#cfc6b0" stroke-width="2" />
+                    <rect x="-109" y="-91" width="218" height="136" rx="2" fill="#7ab7dc" />
+                    <!-- Clear cut-paper airplane -->
+                    <path d="M-62,-16 L-12,-28 L46,-46 C58,-48 64,-38 52,-32 L8,-14 L46,12 L26,18 L-14,-4 L-44,6 L-56,20 L-68,16 L-56,-4 L-74,-10 Z" fill="#f4efe4" filter="url(#paper-shadow-soft)" />
+                    <text x="0" y="84" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Plane</text>
+                  </g>
+                </g>
+
+                <!-- Sample Card 2: Car (low loss) -->
+                <g class="sample-card sample-low" data-card="2">
+                  <g class="sample-card-inner" filter="url(#paper-shadow)">
+                    <rect x="-125" y="-105" width="250" height="210" rx="5" fill="#faf5e9" stroke="#cfc6b0" stroke-width="2" />
+                    <rect x="-109" y="-91" width="218" height="136" rx="2" fill="#cfe0c8" />
+                    <!-- Road strip -->
+                    <rect x="-109" y="16" width="218" height="29" fill="#899284" />
+                    <!-- Cut-paper coral car -->
+                    <path d="M-64,14 L-56,-8 L-34,-34 L28,-34 L50,-8 L68,-2 L68,16 L-64,16 Z" fill="#d46c60" filter="url(#paper-shadow-soft)" />
+                    <polygon points="-28,-27 18,-27 32,-10 -40,-10" fill="#e7efe9" />
+                    <circle cx="-36" cy="18" r="15" fill="#26382f" />
+                    <circle cx="-36" cy="18" r="6" fill="#ebe5d8" />
+                    <circle cx="38" cy="18" r="15" fill="#26382f" />
+                    <circle cx="38" cy="18" r="6" fill="#ebe5d8" />
+                    <text x="0" y="84" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Car</text>
+                  </g>
+                </g>
+
+                <!-- Sample Card 3: Bird (low loss) -->
+                <g class="sample-card sample-low" data-card="3">
+                  <g class="sample-card-inner" filter="url(#paper-shadow)">
+                    <rect x="-125" y="-105" width="250" height="210" rx="5" fill="#faf5e9" stroke="#cfc6b0" stroke-width="2" />
+                    <rect x="-109" y="-91" width="218" height="136" rx="2" fill="#e8dcbb" />
+                    <!-- Branch -->
+                    <path d="M-92,24 Q0,14 92,28" fill="none" stroke="#7d5c3b" stroke-width="7" stroke-linecap="round" />
+                    <!-- Cut-paper songbird -->
+                    <path d="M-44,12 C-34,-24 0,-42 30,-28 C44,-22 50,-10 46,2 C34,20 -8,24 -44,12 Z" fill="#3a7d56" filter="url(#paper-shadow-soft)" />
+                    <polygon points="44,-14 66,-8 44,-1" fill="#e4a946" />
+                    <polygon points="-40,8 -68,18 -46,-4" fill="#295d3f" />
+                    <circle cx="28" cy="-14" r="4.5" fill="#182921" />
+                    <text x="0" y="84" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Bird</text>
+                  </g>
+                </g>
+
+                <!-- Sample Card 5: Fox (low loss) -->
+                <g class="sample-card sample-low" data-card="5">
+                  <g class="sample-card-inner" filter="url(#paper-shadow)">
+                    <rect x="-125" y="-105" width="250" height="210" rx="5" fill="#faf5e9" stroke="#cfc6b0" stroke-width="2" />
+                    <rect x="-109" y="-91" width="218" height="136" rx="2" fill="#b9d1ba" />
+                    <!-- Cut-paper fox face -->
+                    <polygon points="-50,-14 -40,-66 -12,-34 12,-34 40,-66 50,-14 0,28" fill="#cc6b49" filter="url(#paper-shadow-soft)" />
+                    <polygon points="-48,-12 -14,-6 0,28" fill="#f5efe2" />
+                    <polygon points="48,-12 14,-6 0,28" fill="#f5efe2" />
+                    <circle cx="-18" cy="-12" r="4.5" fill="#182921" />
+                    <circle cx="18" cy="-12" r="4.5" fill="#182921" />
+                    <circle cx="0" cy="24" r="5.5" fill="#182921" />
+                    <text x="0" y="84" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Fox</text>
+                  </g>
+                </g>
+
+                <!-- Sample Card 1: Cloud-occluded Plane (HIGH LOSS - HARD EXAMPLE) -->
+                <g class="sample-card sample-high sample-hard" data-card="1">
+                  <g class="sample-card-inner" filter="url(#paper-shadow)">
+                    <rect x="-125" y="-105" width="250" height="210" rx="5" fill="#faf5e9" stroke="#b9b09a" stroke-width="2.5" />
+                    <rect x="-109" y="-91" width="218" height="136" rx="2" fill="#639ec6" />
+                    <!-- Distinct slate-navy cut-paper airplane clearly peeking through clouds -->
+                    <path d="M-74,-22 L-16,-36 L58,-64 C71,-67 77,-54 64,-46 L16,-20 L58,12 L34,19 L-14,-8 L-50,4 L-66,22 L-80,17 L-64,-6 L-86,-13 Z" fill="#224457" filter="url(#paper-shadow-soft)" />
+                    <polygon points="-76,-14 -64,-34 -50,-28 -60,-10" fill="#d96b60" />
+                    <!-- Occluding cut-paper cloud across mid-fuselage/wing (plane nose & tail stay unmistakable!) -->
+                    <path d="M-58,28 C-54,-2 -24,-18 2,-6 C18,-24 54,-18 64,6 C82,5 94,16 92,30 L-62,30 Z" fill="#f7f3ea" opacity="0.96" filter="url(#paper-shadow-soft)" />
+                    <text x="0" y="84" text-anchor="middle" fill="#17382b" font-family="Nunito Sans, sans-serif" font-size="26" font-weight="700">Label: Plane</text>
+                  </g>
+                </g>
+
+                <!-- Sample Card 4: Mislabeled Ship (HIGH LOSS - MISLABELED EXAMPLE) -->
+                <g class="sample-card sample-high sample-mislabeled" data-card="4">
+                  <g class="sample-card-inner" filter="url(#paper-shadow)">
+                    <rect x="-125" y="-105" width="250" height="210" rx="5" fill="#faf5e9" stroke="#b9b09a" stroke-width="2.5" />
+                    <rect x="-109" y="-91" width="218" height="136" rx="2" fill="#89bbd9" />
+                    <!-- Cut-paper waves -->
+                    <path d="M-109,14 Q-74,4 -38,14 T36,14 T109,14 L109,45 L-109,45 Z" fill="#3b7ba8" />
+                    <!-- Sailboat -->
+                    <line x1="-2" y1="-68" x2="-2" y2="10" stroke="#4f3d28" stroke-width="5" />
+                    <polygon points="2,-66 56,-4 2,-4" fill="#d96b60" filter="url(#paper-shadow-soft)" />
+                    <polygon points="-6,-54 -46,-6 -6,-6" fill="#f4cf64" filter="url(#paper-shadow-soft)" />
+                    <polygon points="-62,6 64,6 46,28 -46,28" fill="#244a5c" filter="url(#paper-shadow-soft)" />
+                    <!-- Wrong label stamped Plane -->
+                    <text x="0" y="84" text-anchor="middle" fill="#9c3b30" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Label: Plane</text>
+                  </g>
+                </g>
+
+                <!-- High-loss callout tags (visible in selected state) -->
+                <g class="orderdp-badges">
+                  <g class="orderdp-badge badge-hard" transform="translate(335, 400)" filter="url(#paper-shadow-soft)">
+                    <rect x="-166" y="-32" width="332" height="72" rx="4" fill="#e2ebdf" stroke="#2f6b47" stroke-width="3.5" />
+                    <text x="0" y="-2" text-anchor="middle" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="27" font-weight="700">Hard example</text>
+                    <text x="0" y="25" text-anchor="middle" fill="#2d573d" font-family="Nunito Sans, sans-serif" font-size="20" font-weight="700">Cloud-occluded · true Plane</text>
+                  </g>
+                  <g class="orderdp-badge badge-mislabeled" transform="translate(785, 400)" filter="url(#paper-shadow-soft)">
+                    <rect x="-166" y="-32" width="332" height="72" rx="4" fill="#f7e3de" stroke="#b84c3d" stroke-width="3.5" />
+                    <text x="0" y="-2" text-anchor="middle" fill="#8f3227" font-family="Nunito Sans, sans-serif" font-size="27" font-weight="700">Mislabeled example</text>
+                    <text x="0" y="25" text-anchor="middle" fill="#8f3227" font-family="Nunito Sans, sans-serif" font-size="20" font-weight="700">Ship · labeled Plane</text>
+                  </g>
+                </g>
+
+                <!-- Paper fiber texture multiply pass -->
+                <rect width="1120" height="700" fill="url(#paper-grain)" class="paper-grain-pass" />
+              </svg>
+            </div>
+            <figcaption class="diorama-caption">
+              <span class="caption-label">Concept illustration</span>
+              <div class="diorama-controls" role="group" aria-label="OrderDP selection controls">
+                <button class="scene-btn scene-btn-primary" type="button" data-orderdp-action="select" aria-pressed="false">Select by loss</button>
+                <button class="scene-btn" type="button" data-orderdp-action="all" aria-pressed="true">Show all</button>
+              </div>
+              <span class="scene-status sr-only" role="status" aria-live="polite"></span>
+            </figcaption>
+          </figure>
+
+          <header class="project-header">
             <h3 id="orderdp-heading">OrderDP</h3>
             <p class="project-domain">Dynamic data pruning</p>
             <p class="project-meta">Research with <a class="inline-link" href="https://www.bnbu.edu.cn/en/info/1482/13638.htm" target="_blank" rel="noopener noreferrer">Prof. Tieyong Zeng</a>, BNBU<span class="meta-date">Since October 2026</span></p>
+          </header>
+
+          <div class="project-body">
             <p class="project-purpose">When training time is fixed, which examples deserve another pass? Original OrderDP (ICLR 2026) prioritizes high-loss candidates, which can capture under-trained rare classes or amplify mislabeled outliers. We study where top-<em>q</em> selection breaks down and test retention-aware local rank replacement against hard truncation across vision benchmarks and language-model fine-tuning.</p>
             <p class="project-contribution"><strong>My contribution.</strong> I ran the 354-run CIFAR-100 conference-protocol study, 280-checkpoint scaling checks and Qwen2.5-1.5B LoRA online-selection benchmarks on our servers, prepared the journal-extension manuscript draft from my advisor’s proposal, and revised the research plans and reports.</p>
             <p class="project-result"><strong>How the study is set up.</strong> ResNet-18 runs share matched wall-clock time under the conference protocol, with 6 paired seeds. Each method is compared in two settings, CIFAR-100N human label noise and a clean long-tail split, on the 10,000-image official test set with 95% bootstrap intervals.</p>
@@ -251,6 +640,7 @@
               <li>Qwen2.5 LoRA</li>
             </ul>
           </div>
+
           <details class="project-details">
             <summary><span class="summary-label">Scaling checks, protocol and LLM online selection</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
             <div class="details-content">
@@ -271,16 +661,138 @@
           </details>
         </article>
 
+        <!-- ==================== LEAFLAB ==================== -->
         <article class="project" id="leaflab" aria-labelledby="leaf-heading">
-          <figure class="project-art">
-            <img src="assets/noticeboard-leaf.webp" alt="Cut-paper illustration of a green leaf and its veins on textured paper" width="1120" height="701" loading="lazy">
-            <figcaption>Concept illustration</figcaption>
+          <figure class="project-art" data-scene="leaflab" data-focus="none">
+            <div class="diorama-stage diorama-leaflab" role="img" aria-label="Interactive cut-paper concept illustration of a green leaf showing full image, local region crops, and information transfer">
+              <svg class="diorama-svg" viewBox="0 0 1120 700" width="1120" height="700" focusable="false">
+                <defs>
+                  <g id="leaflab-leaf-art">
+                    <!-- Petiole stem -->
+                    <path d="M286,574 L388,492 L404,510 L304,594 Z" fill="#2c6b43" />
+                    <!-- Serrated cut-paper leaf blade -->
+                    <path d="M366,514 C332,462 328,402 350,336 L364,344 C368,300 392,256 424,224 L434,234 C462,196 510,164 566,144 L568,158 C606,138 648,128 690,122 L688,136 C734,120 786,104 834,88 C822,140 812,196 794,252 L808,248 C796,294 778,338 756,374 L770,374 C748,414 718,450 684,480 L696,482 C656,518 606,544 552,558 L560,566 C486,576 418,560 366,514 Z" fill="#2f6f46" />
+                    <!-- Subtle folded lower-half shade -->
+                    <path d="M376,506 C482,424 676,258 834,88 C822,140 812,196 794,252 L808,248 C796,294 778,338 756,374 L770,374 C748,414 718,450 684,480 L696,482 C656,518 606,544 552,558 L560,566 C486,576 418,560 376,506 Z" fill="#265d3a" opacity="0.55" />
+                    <!-- Raised paper midrib -->
+                    <path d="M300,582 Q550,376 824,96" fill="none" stroke="#4f8f5b" stroke-width="11" stroke-linecap="round" />
+                    <!-- Lateral cut-paper veins -->
+                    <g fill="none" stroke="#4f8f5b" stroke-width="5.5" stroke-linecap="round">
+                      <path d="M446,458 Q434,370 442,276" />
+                      <path d="M538,376 Q532,278 552,188" />
+                      <path d="M626,294 Q628,224 652,158" />
+                      <path d="M708,214 Q716,174 742,136" />
+                      <path d="M448,464 Q520,498 594,522" />
+                      <path d="M524,394 Q604,432 690,446" />
+                      <path d="M598,324 Q674,348 754,346" />
+                      <path d="M674,250 Q730,264 786,254" />
+                    </g>
+                  </g>
+                  <clipPath id="leaf-clip-0"><rect x="640" y="96" width="184" height="156" rx="4" /></clipPath>
+                  <clipPath id="leaf-clip-1"><rect x="462" y="256" width="192" height="160" rx="4" /></clipPath>
+                  <clipPath id="leaf-clip-2"><rect x="318" y="362" width="182" height="154" rx="4" /></clipPath>
+                </defs>
+
+                <!-- Warm kraft paper surface -->
+                <rect width="1120" height="700" fill="#d7c09e" />
+
+                <!-- Concept flow ribbon (top-left) -->
+                <g class="leaf-flow-bar" transform="translate(42, 34)" filter="url(#paper-shadow-soft)">
+                  <rect x="0" y="0" width="528" height="58" rx="5" fill="#f4eddc" stroke="#b9ae95" stroke-width="2.5" />
+                  <text class="leaf-step leaf-step-full" x="22" y="37" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="24" font-weight="700">Full image</text>
+                  <text x="152" y="37" fill="#6f7460" font-family="Nunito Sans, sans-serif" font-size="24" font-weight="700">→</text>
+                  <text class="leaf-step leaf-step-crop" x="184" y="37" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="24" font-weight="700">Local crops</text>
+                  <text x="328" y="37" fill="#6f7460" font-family="Nunito Sans, sans-serif" font-size="24" font-weight="700">→</text>
+                  <text class="leaf-step leaf-step-xfer" x="360" y="37" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="24" font-weight="700">Transfer</text>
+                </g>
+
+                <!-- Main cut-paper leaf -->
+                <g class="leaflab-main-leaf" filter="url(#paper-shadow)">
+                  <use href="#leaflab-leaf-art" />
+                </g>
+
+                <!-- Hand-drawn dashed crop frames & hit targets -->
+                <g class="leaf-crop-frame" data-crop="0" tabindex="0" role="button" aria-label="Inspect tip venation local crop">
+                  <rect class="leaf-crop-rect" x="640" y="96" width="184" height="156" rx="4" fill="transparent" stroke="#f7eed3" stroke-width="5" stroke-dasharray="14 10" />
+                  <path class="leaf-crop-corners" d="M640,122 V96 H666 M798,96 H824 V122 M824,226 V252 H798 M666,252 H640 V226" fill="none" stroke="#f4cf64" stroke-width="7" stroke-linecap="round" />
+                </g>
+                <g class="leaf-crop-frame" data-crop="1" tabindex="0" role="button" aria-label="Inspect midrib and lateral veins local crop">
+                  <rect class="leaf-crop-rect" x="462" y="256" width="192" height="160" rx="4" fill="transparent" stroke="#f7eed3" stroke-width="5" stroke-dasharray="14 10" />
+                  <path class="leaf-crop-corners" d="M462,282 V256 H488 M628,256 H654 V282 M654,390 V416 H628 M488,416 H462 V390" fill="none" stroke="#f4cf64" stroke-width="7" stroke-linecap="round" />
+                </g>
+                <g class="leaf-crop-frame" data-crop="2" tabindex="0" role="button" aria-label="Inspect serrated margin local crop">
+                  <rect class="leaf-crop-rect" x="318" y="362" width="182" height="154" rx="4" fill="transparent" stroke="#f7eed3" stroke-width="5" stroke-dasharray="14 10" />
+                  <path class="leaf-crop-corners" d="M318,388 V362 H344 M474,362 H500 V388 M500,490 V516 H474 M344,516 H318 V490" fill="none" stroke="#f4cf64" stroke-width="7" stroke-linecap="round" />
+                </g>
+
+                <!-- Hand-drawn dashed transfer arcs pointing to Student target tag -->
+                <g class="leaf-transfer-layer" fill="none" stroke="#1b543f" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="14 11">
+                  <path class="leaf-arc" data-arc="0" d="M845,274 C916,354 928,452 908,542" />
+                  <path class="leaf-arc" data-arc="1" d="M674,438 C728,504 770,544 794,578" />
+                  <path class="leaf-arc" data-arc="2" d="M518,526 C606,592 706,608 784,598" />
+                </g>
+
+                <!-- Student target paper chip (bottom-right) -->
+                <g class="leaf-student-chip" transform="translate(784, 548)" filter="url(#paper-shadow)">
+                  <rect x="0" y="0" width="296" height="108" rx="5" fill="#f4eddc" stroke="#2f6b47" stroke-width="3.5" />
+                  <rect x="14" y="16" width="70" height="76" rx="3" fill="#d7c09e" />
+                  <path d="M26,78 C24,58 35,38 70,24 C63,58 46,75 26,78 Z" fill="#2f6f46" />
+                  <text x="98" y="48" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Single-image</text>
+                  <text x="98" y="79" fill="#335c42" font-family="Nunito Sans, sans-serif" font-size="22" font-weight="700">student view</text>
+                </g>
+
+                <!-- Lifted cut-paper local crop tiles (clipped live copies of the leaf!) -->
+                <g class="leaf-patch" data-patch="0">
+                  <g class="leaf-patch-inner" filter="url(#paper-shadow-lifted)">
+                    <rect x="626" y="82" width="212" height="214" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" />
+                    <rect x="640" y="96" width="184" height="156" rx="3" fill="#d7c09e" />
+                    <g clip-path="url(#leaf-clip-0)"><use href="#leaflab-leaf-art" /></g>
+                    <text x="732" y="282" text-anchor="middle" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="22" font-weight="700">Crop 1 · Tip</text>
+                  </g>
+                </g>
+
+                <g class="leaf-patch" data-patch="1">
+                  <g class="leaf-patch-inner" filter="url(#paper-shadow-lifted)">
+                    <rect x="448" y="242" width="220" height="218" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" />
+                    <rect x="462" y="256" width="192" height="160" rx="3" fill="#d7c09e" />
+                    <g clip-path="url(#leaf-clip-1)"><use href="#leaflab-leaf-art" /></g>
+                    <text x="558" y="446" text-anchor="middle" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="22" font-weight="700">Crop 2 · Midrib</text>
+                  </g>
+                </g>
+
+                <g class="leaf-patch" data-patch="2">
+                  <g class="leaf-patch-inner" filter="url(#paper-shadow-lifted)">
+                    <rect x="304" y="348" width="210" height="212" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" />
+                    <rect x="318" y="362" width="182" height="154" rx="3" fill="#d7c09e" />
+                    <g clip-path="url(#leaf-clip-2)"><use href="#leaflab-leaf-art" /></g>
+                    <text x="409" y="546" text-anchor="middle" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="22" font-weight="700">Crop 3 · Margin</text>
+                  </g>
+                </g>
+
+                <!-- Paper fiber texture multiply pass -->
+                <rect width="1120" height="700" fill="url(#paper-grain)" class="paper-grain-pass" />
+              </svg>
+            </div>
+            <figcaption class="diorama-caption">
+              <span class="caption-label">Concept illustration</span>
+              <div class="diorama-controls" role="group" aria-label="LeafLab crop inspection controls">
+                <button class="scene-btn" type="button" data-leaf-crop="0" aria-pressed="false">Tip</button>
+                <button class="scene-btn" type="button" data-leaf-crop="1" aria-pressed="false">Midrib</button>
+                <button class="scene-btn" type="button" data-leaf-crop="2" aria-pressed="false">Margin</button>
+                <button class="scene-btn" type="button" data-leaf-replay>Replay</button>
+              </div>
+              <span class="scene-status sr-only" role="status" aria-live="polite"></span>
+            </figcaption>
           </figure>
-          <div class="project-copy">
+
+          <header class="project-header">
             <h3 id="leaf-heading">LeafLab</h3>
             <p class="project-domain">Computer vision &amp; knowledge distillation</p>
             <p class="project-meta">Independent final-year project (completed Nov 2026) &amp; ongoing empirical study<span class="meta-date">Since August 2026</span></p>
             <p class="project-mentor">Supervised by <a class="inline-link" href="https://staff.bnbu.edu.cn/chenhaowang/en" target="_blank" rel="noopener noreferrer">Dr. Chenhao Wang</a></p>
+          </header>
+
+          <div class="project-body">
             <p class="project-purpose">Studies multi-view and crop-level regional knowledge distillation for compact fine-grained image recognition, asking what crop supervision transfers to single-image students and when it does not.</p>
             <p class="project-contribution"><strong>My contribution.</strong> I designed and implemented the multi-view and regional distillation frameworks, pre-registered and ran the 565-model controlled evaluation across Flowers-102, CUB-200 and FGVC-Aircraft, examined how BatchNorm statistics behave when crops are replayed during distillation, and built the prediction-inspection app.</p>
             <p class="project-result"><strong>How the study is set up.</strong> Conditions share matched training budgets and run with 5 seeds. The 125 paired contrasts were registered before a one-shot unlock of the official CUB-200 (5,794 images) and FGVC-Aircraft (3,333 images) test sets, and are reported with 20,000 stratified paired bootstrap resamples.</p>
@@ -292,6 +804,7 @@
               <li>Qwen3-VL LoRA</li>
             </ul>
           </div>
+
           <details class="project-details">
             <summary><span class="summary-label">Methods, controls and tools</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
             <div class="details-content">
@@ -320,15 +833,170 @@
           </details>
         </article>
 
+        <!-- ==================== WAYFINDER ==================== -->
         <article class="project project-last" id="wayfinder" aria-labelledby="wayfinder-heading">
-          <figure class="project-art">
-            <img src="assets/noticeboard-wayfinder.webp" alt="Cut-paper illustration of an indoor floor plan and a route between two locations" width="1120" height="701" loading="lazy">
-            <figcaption>Concept illustration</figcaption>
+          <figure class="project-art" data-scene="wayfinder" data-dest="study">
+            <div class="diorama-stage diorama-wayfinder" role="img" aria-label="Interactive cut-paper indoor floor plan showing doorway-guided routes from a blue start pin to selectable room destinations">
+              <svg class="diorama-svg" viewBox="0 0 1120 700" width="1120" height="700" focusable="false">
+                <!-- Warm cream paper backdrop -->
+                <rect width="1120" height="700" fill="#efe6d4" />
+
+                <!-- Central corridor floor -->
+                <rect x="128" y="304" width="864" height="92" fill="#e6dac3" />
+
+                <!-- 6 Cut-paper room floors -->
+                <rect x="128" y="102" width="260" height="190" fill="#a8bd8c" />
+                <rect x="412" y="102" width="296" height="190" fill="#8cb4d0" />
+                <rect x="732" y="102" width="260" height="190" fill="#a8bd8c" />
+                <rect x="128" y="408" width="260" height="190" fill="#8cb4d0" />
+                <rect x="412" y="408" width="296" height="190" fill="#a8bd8c" />
+                <rect x="732" y="408" width="260" height="190" fill="#8cb4d0" />
+
+                <!-- Cut-paper room furniture (positioned clear of doorway corridors) -->
+                <g filter="url(#paper-shadow-soft)">
+                  <!-- Lounge (top-left): sofa + coffee table + potted plant -->
+                  <rect x="148" y="142" width="54" height="110" rx="5" fill="#3a684b" />
+                  <rect x="148" y="142" width="16" height="110" rx="3" fill="#2d553c" />
+                  <rect x="218" y="218" width="32" height="52" rx="3" fill="#ddd2ba" />
+                  <circle cx="348" cy="148" r="14" fill="#9c7e58" />
+                  <path d="M348,148 L330,122 L348,136 L362,118 L356,144 L374,132 L352,152 Z" fill="#2f6642" />
+
+                  <!-- Bedroom (top-center): bed + pillows + round rug + plant -->
+                  <rect x="514" y="114" width="92" height="128" rx="4" fill="#5e8d6c" />
+                  <rect x="514" y="114" width="92" height="18" rx="3" fill="#2d553c" />
+                  <rect x="524" y="136" width="72" height="28" rx="4" fill="#f3ede0" />
+                  <circle cx="642" cy="218" r="28" fill="#ede4d2" />
+                  <circle cx="458" cy="156" r="14" fill="#9c7e58" />
+                  <path d="M458,156 L444,132 L458,144 L472,128 L466,154 Z" fill="#2f6642" />
+
+                  <!-- Study (top-right): desk + chair + plant -->
+                  <rect x="768" y="128" width="108" height="44" rx="3" fill="#c9b492" />
+                  <rect x="798" y="176" width="48" height="24" rx="4" fill="#2d553c" />
+                  <circle cx="944" cy="248" r="14" fill="#9c7e58" />
+                  <path d="M944,248 L926,226 L944,238 L958,220 L954,246 Z" fill="#2f6642" />
+
+                  <!-- Lobby / Start (bottom-left): round rug + armchair + plant -->
+                  <circle cx="240" cy="496" r="38" fill="#ede4d2" />
+                  <rect x="292" y="452" width="48" height="46" rx="6" fill="#467a58" transform="rotate(32 316 475)" />
+                  <circle cx="170" cy="466" r="14" fill="#9c7e58" />
+                  <path d="M170,466 L154,442 L170,454 L186,438 L178,464 Z" fill="#2f6642" />
+
+                  <!-- Dining (bottom-center): table + 4 chairs + plant -->
+                  <rect x="510" y="446" width="38" height="114" rx="10" fill="#2d553c" />
+                  <rect x="572" y="446" width="38" height="114" rx="10" fill="#2d553c" />
+                  <rect x="488" y="472" width="144" height="62" rx="3" fill="#cbb694" />
+                  <circle cx="670" cy="560" r="14" fill="#9c7e58" />
+                  <path d="M670,560 L656,536 L670,548 L684,534 L678,558 Z" fill="#2f6642" />
+
+                  <!-- Reading (bottom-right): round rug + armchair + plant -->
+                  <circle cx="904" cy="516" r="42" fill="#ede4d2" />
+                  <rect x="914" y="438" width="46" height="46" rx="6" fill="#467a58" transform="rotate(-24 937 461)" />
+                  <circle cx="786" cy="558" r="14" fill="#9c7e58" />
+                  <path d="M786,558 L770,534 L786,546 L802,530 L794,556 Z" fill="#2f6642" />
+                </g>
+
+                <!-- Thick cut-paper floor-plan walls with explicit open doorways -->
+                <g fill="#315741" filter="url(#paper-shadow)">
+                  <!-- Outer perimeter walls -->
+                  <rect x="104" y="78" width="912" height="24" />
+                  <rect x="104" y="598" width="912" height="24" />
+                  <rect x="104" y="78" width="24" height="238" />
+                  <rect x="104" y="384" width="24" height="238" />
+                  <rect x="132" y="316" width="20" height="68" />
+                  <rect x="992" y="78" width="24" height="238" />
+                  <rect x="992" y="384" width="24" height="238" />
+                  <rect x="968" y="316" width="20" height="68" />
+
+                  <!-- Internal vertical partitions -->
+                  <rect x="388" y="78" width="24" height="238" />
+                  <rect x="708" y="78" width="24" height="238" />
+                  <rect x="388" y="384" width="24" height="238" />
+                  <rect x="708" y="384" width="24" height="238" />
+
+                  <!-- Top corridor walls (doorway gaps at 228..296, 526..594, 826..894) -->
+                  <rect x="104" y="292" width="124" height="24" />
+                  <rect x="296" y="292" width="230" height="24" />
+                  <rect x="594" y="292" width="232" height="24" />
+                  <rect x="894" y="292" width="122" height="24" />
+
+                  <!-- Bottom corridor walls (doorway gaps at 228..296, 526..594, 826..894) -->
+                  <rect x="104" y="384" width="124" height="24" />
+                  <rect x="296" y="384" width="230" height="24" />
+                  <rect x="594" y="384" width="232" height="24" />
+                  <rect x="894" y="384" width="122" height="24" />
+                </g>
+
+                <!-- Faint candidate doorway guide dots -->
+                <g fill="#5b6d60" opacity="0.32">
+                  <circle cx="262" cy="186" r="10" />
+                  <circle cx="932" cy="166" r="10" />
+                  <circle cx="860" cy="516" r="10" />
+                </g>
+
+                <!-- Animated hand-drawn indoor route (strictly doorway-guided, never crosses walls) -->
+                <path class="wf-route-shadow" d="M 186 544 L 262 544 L 262 350 L 860 350 L 860 226 L 932 166" fill="none" stroke="#0d3d42" stroke-opacity="0.18" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" transform="translate(2,4)" />
+                <path class="wf-route-path" d="M 186 544 L 262 544 L 262 350 L 860 350 L 860 226 L 932 166" fill="none" stroke="#24a4b1" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+
+                <!-- Moving locator dot along the drawn route -->
+                <g class="wf-locator" transform="translate(186, 544)" filter="url(#paper-shadow-soft)">
+                  <circle cx="0" cy="0" r="15" fill="#faf5e8" stroke="#184a3b" stroke-width="3" />
+                  <circle cx="0" cy="0" r="8" fill="#d9675a" />
+                </g>
+
+                <!-- Start blue push-pin (Lobby) -->
+                <g class="wf-start-pin" transform="translate(186, 544)" filter="url(#paper-shadow)">
+                  <circle cx="0" cy="0" r="24" fill="#3275c9" />
+                  <circle cx="-2" cy="-2" r="12" fill="#5295e6" />
+                </g>
+
+                <!-- Interactive clickable destination pin targets in the floor plan -->
+                <g class="wf-dest-target" data-wf-target="study" transform="translate(932, 166)" tabindex="0" role="button" aria-label="Route to Study room">
+                  <circle class="wf-dest-ring" cx="0" cy="0" r="28" fill="#f4cf64" fill-opacity="0.22" stroke="#174332" stroke-width="2" stroke-dasharray="6 5" />
+                  <g class="wf-dest-pin" filter="url(#paper-shadow)">
+                    <circle cx="0" cy="0" r="22" fill="#f2c94c" />
+                    <circle cx="-2" cy="-2" r="10" fill="#fae28c" />
+                  </g>
+                </g>
+
+                <g class="wf-dest-target" data-wf-target="lounge" transform="translate(262, 186)" tabindex="0" role="button" aria-label="Route to Lounge room">
+                  <circle class="wf-dest-ring" cx="0" cy="0" r="28" fill="#f4cf64" fill-opacity="0.22" stroke="#174332" stroke-width="2" stroke-dasharray="6 5" />
+                  <g class="wf-dest-pin" filter="url(#paper-shadow)">
+                    <circle cx="0" cy="0" r="22" fill="#f2c94c" />
+                    <circle cx="-2" cy="-2" r="10" fill="#fae28c" />
+                  </g>
+                </g>
+
+                <g class="wf-dest-target" data-wf-target="reading" transform="translate(860, 516)" tabindex="0" role="button" aria-label="Route to Reading room">
+                  <circle class="wf-dest-ring" cx="0" cy="0" r="28" fill="#f4cf64" fill-opacity="0.22" stroke="#174332" stroke-width="2" stroke-dasharray="6 5" />
+                  <g class="wf-dest-pin" filter="url(#paper-shadow)">
+                    <circle cx="0" cy="0" r="22" fill="#f2c94c" />
+                    <circle cx="-2" cy="-2" r="10" fill="#fae28c" />
+                  </g>
+                </g>
+
+                <!-- Paper fiber texture multiply pass -->
+                <rect width="1120" height="700" fill="url(#paper-grain)" class="paper-grain-pass" />
+              </svg>
+            </div>
+            <figcaption class="diorama-caption">
+              <span class="caption-label">Concept illustration</span>
+              <div class="diorama-controls" role="group" aria-label="WayFinder destination controls">
+                <button class="scene-btn" type="button" data-wf-dest="study" aria-pressed="true">Study</button>
+                <button class="scene-btn" type="button" data-wf-dest="lounge" aria-pressed="false">Lounge</button>
+                <button class="scene-btn" type="button" data-wf-dest="reading" aria-pressed="false">Reading</button>
+                <button class="scene-btn" type="button" data-wf-replay>Replay</button>
+              </div>
+              <span class="scene-status sr-only" role="status" aria-live="polite"></span>
+            </figcaption>
           </figure>
-          <div class="project-copy">
+
+          <header class="project-header">
             <h3 id="wayfinder-heading">WayFinder</h3>
             <p class="project-domain">Visual place recognition &amp; navigation</p>
             <p class="project-meta">Independent project<span class="meta-date">July–August 2026</span></p>
+          </header>
+
+          <div class="project-body">
             <p class="project-purpose">An offline-first prototype for visual place recognition and indoor navigation.</p>
             <p class="project-contribution"><strong>My contribution.</strong> I independently built the frozen-DINOv2 pipeline, 55-way place classifier, navigation graphs, and Android/Unity AR integration.</p>
             <p class="project-result"><strong>Evaluation.</strong> On 330 held-out images covering all 55 locations: <strong>82.42% Top-1 (272/330)</strong> and <strong>92.73% Top-3 (306/330)</strong>.</p>
@@ -339,23 +1007,24 @@
               <li>Android / Unity AR</li>
             </ul>
           </div>
+
           <details class="project-details">
-              <summary><span class="summary-label">Training, evaluation and AR routing</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
-              <div class="details-content">
-                <div class="detail-group">
-                  <h4>Training setup</h4>
-                  <p>I trained the classifier on 400 images from 55 locations across six floors.</p>
-                </div>
-                <div class="detail-group">
-                  <h4>Eight-location test</h4>
-                  <p>On 96 test images from eight locations, with all 55 class labels retained, it achieved <strong>87.50% Top-1 (84/96)</strong> and <strong>93.75% Top-3 (90/96)</strong>.</p>
-                </div>
-                <div class="detail-group">
-                  <h4>From a place match to a route</h4>
-                  <p>The classifier proposes a location. Android uses Dijkstra’s algorithm to plan a route through confirmed doorways and floor connections. AprilTags align the map with the camera view, and ARCore tracks movement from there. The reported image scores measure place recognition.</p>
-                </div>
+            <summary><span class="summary-label">Training, evaluation and AR routing</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
+            <div class="details-content">
+              <div class="detail-group">
+                <h4>Training setup</h4>
+                <p>I trained the classifier on 400 images from 55 locations across six floors.</p>
               </div>
-              <button class="details-collapse" type="button">Collapse section <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></button>
+              <div class="detail-group">
+                <h4>Eight-location test</h4>
+                <p>On 96 test images from eight locations, with all 55 class labels retained, it achieved <strong>87.50% Top-1 (84/96)</strong> and <strong>93.75% Top-3 (90/96)</strong>.</p>
+              </div>
+              <div class="detail-group">
+                <h4>From a place match to a route</h4>
+                <p>The classifier proposes a location. Android uses Dijkstra’s algorithm to plan a route through confirmed doorways and floor connections. AprilTags align the map with the camera view, and ARCore tracks movement from there. The reported image scores measure place recognition.</p>
+              </div>
+            </div>
+            <button class="details-collapse" type="button">Collapse section <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></button>
           </details>
         </article>
 
@@ -471,36 +1140,95 @@
       <footer class="site-footer">
         <p>© 2026 Eason Wu</p>
         <a href="#top">Back to top <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+
+        <!-- Original cut-paper forest fox easter egg peeking from behind a miniature spruce -->
+        <button class="footer-critter" type="button" aria-label="Say hello to the cut-paper forest fox" title="Forest fox">
+          <svg viewBox="0 0 116 96" width="92" height="76" aria-hidden="true" focusable="false">
+            <g class="critter-fox" filter="url(#paper-shadow-soft)">
+              <!-- Tail -->
+              <path class="critter-tail" d="M74,78 C96,74 106,56 96,42 C87,44 79,52 74,64 Z" fill="#cb6948" />
+              <path class="critter-tail-tip" d="M96,42 C99,48 97,55 91,58 L86,50 C89,45 92,43 96,42 Z" fill="#f5efe1" />
+              <!-- Body -->
+              <path d="M40,86 L46,56 L74,56 L80,86 Z" fill="#cb6948" />
+              <path d="M53,86 L56,64 L64,64 L67,86 Z" fill="#f4ede0" />
+              <!-- Head -->
+              <g class="critter-head">
+                <polygon points="44,44 48,20 60,36 68,36 80,20 84,44 64,62" fill="#d4724f" />
+                <polygon points="49,26 51,38 58,36" fill="#2b3a30" />
+                <polygon points="79,26 77,38 70,36" fill="#2b3a30" />
+                <polygon points="45,45 58,48 64,62" fill="#f5efe2" />
+                <polygon points="83,45 70,48 64,62" fill="#f5efe2" />
+                <circle cx="56" cy="44" r="2.6" fill="#182921" />
+                <circle cx="72" cy="44" r="2.6" fill="#182921" />
+                <circle cx="64" cy="59" r="3" fill="#182921" />
+              </g>
+            </g>
+            <!-- Miniature cut-paper spruce foreground cover -->
+            <g class="critter-tree" filter="url(#paper-shadow-soft)">
+              <polygon points="28,26 10,56 19,55 5,78 16,77 2,94 54,94 40,77 51,78 37,55 46,56" fill="#245c3b" />
+              <path d="M28,44 L17,57 Q23,62 28,56 Q33,62 39,57 Z" fill="#efe9dc" opacity="0.92" />
+            </g>
+          </svg>
+        </button>
+
         <img class="cartman-corner" src="assets/noticeboard-cartman-512.webp" width="512" height="512" loading="lazy" decoding="async" alt="" aria-hidden="true">
       </footer>
     </main>
   </div>
+
+  <!-- Mobile bottom reading bar with expandable compact paper project drawer -->
   <nav class="reading-nav" aria-label="Reading shortcuts" hidden>
-    <a href="#projects">Projects</a>
-    <a href="#background">Background</a>
-    <a href="#contact">Contact</a>
-    <a href="#top" aria-label="Back to top">Top <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+    <div class="reading-projects-drawer" id="reading-projects-drawer" role="region" aria-label="Jump to a project" hidden>
+      <a href="#manuscripts">Manuscripts</a>
+      <a href="#wind-farm">Wind Farm</a>
+      <a href="#orderdp">OrderDP</a>
+      <a href="#leaflab">LeafLab</a>
+      <a href="#wayfinder">WayFinder</a>
+      <a href="#applied-projects">Skills in practice</a>
+    </div>
+    <div class="reading-nav-bar">
+      <button class="reading-projects-toggle" type="button" aria-expanded="false" aria-controls="reading-projects-drawer">Projects <span class="drawer-caret" aria-hidden="true">▾</span></button>
+      <a href="#background">Background</a>
+      <a href="#contact">Contact</a>
+      <a href="#top" aria-label="Back to top">Top <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+    </div>
   </nav>
+
+  <!-- Upgraded Screenshot Viewer Dialog -->
   <dialog class="image-viewer" aria-labelledby="image-viewer-title" aria-describedby="image-viewer-help image-viewer-caption">
     <div class="image-viewer-heading">
-      <h2 id="image-viewer-title">Application screenshot</h2>
-      <form method="dialog"><button type="submit" autofocus>Close</button></form>
-    </div>
-    <div class="image-viewer-toolbar">
-      <div class="image-viewer-nav" role="group" aria-label="Screenshot navigation">
-        <button class="image-viewer-prev" type="button" aria-label="Previous screenshot"><img class="ui-icon icon-prev" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"> Prev</button>
+      <div class="image-viewer-title-group">
+        <h2 id="image-viewer-title">Application screenshot</h2>
         <span class="image-viewer-count" aria-live="polite">1 / 4</span>
-        <button class="image-viewer-next" type="button" aria-label="Next screenshot">Next <img class="ui-icon icon-next" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></button>
       </div>
-      <div class="image-viewer-actions">
-        <button class="image-viewer-size" type="button" aria-pressed="false" disabled>Actual size</button>
-        <a class="text-link image-viewer-original" href="assets/wind-manual-control.webp" target="_blank" rel="noopener noreferrer"><span class="image-viewer-original-label">Open original image</span> <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+      <form method="dialog"><button class="viewer-close-btn" type="submit" autofocus>Close</button></form>
+    </div>
+
+    <div class="image-viewer-stage">
+      <div class="image-viewer-viewport" tabindex="0" role="region" aria-label="Screenshot preview" aria-busy="true"></div>
+    </div>
+
+    <div class="image-viewer-footer">
+      <div class="image-viewer-toolbar">
+        <div class="image-viewer-nav" role="group" aria-label="Screenshot navigation">
+          <button class="image-viewer-prev" type="button" aria-label="Previous screenshot"><img class="ui-icon icon-prev" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"><span>Prev</span></button>
+          <button class="image-viewer-next" type="button" aria-label="Next screenshot"><span>Next</span><img class="ui-icon icon-next" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></button>
+        </div>
+        <div class="image-viewer-actions">
+          <button class="image-viewer-size" type="button" aria-pressed="false" disabled>Actual size</button>
+          <a class="text-link image-viewer-original desktop-original-link" href="assets/wind-manual-control.webp" target="_blank" rel="noopener noreferrer"><span class="image-viewer-original-label">Open original image</span> <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+          <div class="viewer-more-wrap">
+            <button class="viewer-more-btn" type="button" aria-expanded="false" aria-controls="viewer-more-menu" aria-label="More options">More</button>
+            <div class="viewer-more-menu" id="viewer-more-menu" hidden>
+              <a class="text-link image-viewer-original mobile-original-link" href="assets/wind-manual-control.webp" target="_blank" rel="noopener noreferrer"><span class="image-viewer-original-label">Open original image</span> <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+              <p class="viewer-more-tip">Pinch or double-tap to zoom. Swipe left or right when fitted to switch views.</p>
+            </div>
+          </div>
+        </div>
       </div>
+      <p id="image-viewer-help" role="status">Loading the full-resolution image.</p>
+      <p id="image-viewer-caption"></p>
     </div>
-    <p id="image-viewer-help" role="status">Loading the full-resolution image.</p>
-    <div class="image-viewer-viewport" tabindex="0" role="region" aria-label="Screenshot preview" aria-busy="true">
-    </div>
-    <p id="image-viewer-caption"></p>
   </dialog>
 </body>
 </html>
