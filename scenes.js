@@ -10,12 +10,73 @@
   };
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
+  // ==================== SHARED FLAT PAPER SHADOWS ====================
+  // Blurred SVG drop-shadow filters are re-rasterized whenever anything inside or over them
+  // moves. With JavaScript available, each filtered element gets a flat offset shadow copy
+  // instead; the no-JS static illustration keeps the original filters.
+  const SHADOW_COLOR = '#0a281d';
+  const FLAT_SHADOWS = {
+    'paper-shadow': { dx: 2, dy: 4, opacity: 0.2 },
+    'paper-shadow-soft': { dx: 1.5, dy: 2.5, opacity: 0.15 },
+    'paper-shadow-lifted': { dx: 4, dy: 10, opacity: 0.22 },
+  };
+
+  function paintAsShadow(node) {
+    for (const el of [node, ...node.querySelectorAll('*')]) {
+      const fill = el.getAttribute('fill');
+      if (fill && fill !== 'none') el.setAttribute('fill', SHADOW_COLOR);
+      const stroke = el.getAttribute('stroke');
+      if (stroke && stroke !== 'none') el.setAttribute('stroke', SHADOW_COLOR);
+      for (const attr of ['filter', 'opacity', 'fill-opacity', 'stroke-opacity', 'id']) el.removeAttribute(attr);
+    }
+  }
+
+  /**
+   * Replaces filter-based shadows inside `svg` with flat shadow copies.
+   * `movers` are elements animated by script; the returned Map lists, for each mover,
+   * the shadow copies that must receive the same transform.
+   */
+  function bakeFlatShadows(svg, movers = []) {
+    const twins = new Map(movers.map(el => [el, []]));
+    movers.forEach((el, i) => el.setAttribute('data-shadow-key', String(i)));
+    for (const el of [...svg.querySelectorAll('[filter]')]) {
+      const match = /#([\w-]+)/.exec(el.getAttribute('filter') || '');
+      const spec = match && FLAT_SHADOWS[match[1]];
+      if (!spec) continue;
+      const wrap = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      wrap.setAttribute('class', 'paper-flat-shadow');
+      wrap.setAttribute('transform', `translate(${spec.dx} ${spec.dy})`);
+      wrap.setAttribute('opacity', String(spec.opacity));
+      wrap.setAttribute('fill', SHADOW_COLOR);
+      wrap.setAttribute('aria-hidden', 'true');
+      // Static groups (including parallax layers) hold their shadow as the first child so it
+      // inherits the group's own transform; leaf shapes and script-animated elements get a
+      // sibling shadow whose offset stays fixed while the element rotates.
+      const insideGroup = el.tagName.toLowerCase() === 'g' && !el.hasAttribute('data-shadow-key');
+      const sources = insideGroup ? [...el.children] : [el];
+      for (const source of sources) {
+        const copy = source.cloneNode(true);
+        paintAsShadow(copy);
+        wrap.appendChild(copy);
+      }
+      el.removeAttribute('filter');
+      if (insideGroup) el.insertBefore(wrap, el.firstChild);
+      else el.parentNode.insertBefore(wrap, el);
+      for (const node of wrap.querySelectorAll('[data-shadow-key]')) {
+        twins.get(movers[Number(node.getAttribute('data-shadow-key'))])?.push(node);
+      }
+    }
+    return twins;
+  }
+
   // ==================== 1. WIND FARM VISUALIZATION ====================
   function initWindScene() {
     const figure = document.querySelector('[data-scene="wind"]');
     if (!figure) return;
 
     const stage = figure.querySelector('.diorama-stage');
+    const svg = figure.querySelector('.diorama-svg');
+    const originX = el => parseFloat((el.dataset.origin || '0').split(',')[0]);
     const rotors = [...figure.querySelectorAll('.wind-rotor')].map(el => ({
       el,
       cx: parseFloat(el.dataset.cx || '0'),
@@ -25,94 +86,125 @@
       speedMult: 1,
       inertia: 0.045 + Math.random() * 0.025,
     }));
-    const clouds = [...figure.querySelectorAll('.wind-cloud')].map((el, i) => ({
-      el,
-      x: 0,
-      speed: [9, 6.2, 4.5][i] || 6,
-      minX: [-280, -1080, -1140][i] || -300,
-      maxX: [1180, 320, 140][i] || 1180,
-    }));
+    const clouds = [...figure.querySelectorAll('.wind-cloud')].map((el, i) => {
+      let centerX = 560;
+      try {
+        const box = el.getBBox();
+        centerX = box.x + box.width / 2;
+      } catch (_) {}
+      return {
+        el,
+        centerX,
+        x: 0,
+        speed: [9, 6.2, 4.5][i] || 6,
+        minX: [-280, -1080, -1140][i] || -300,
+        maxX: [1180, 320, 140][i] || 1180,
+      };
+    });
     const pines = [...figure.querySelectorAll('.wind-pine')].map(el => ({
       el,
+      x: originX(el),
       phase: parseFloat(el.dataset.phase || '0'),
     }));
-    const grasses = [...figure.querySelectorAll('.wind-grass')];
+    const grasses = [...figure.querySelectorAll('.wind-grass')].map((el, idx) => ({
+      el,
+      x: originX(el),
+      phase: idx * 1.4,
+    }));
     const parallaxLayers = [...figure.querySelectorAll('[data-depth]')].map(el => ({
       el,
       depth: parseFloat(el.dataset.depth || '0'),
     }));
-    const skyShade = figure.querySelector('.wind-sky-shade');
     const windStreaks = figure.querySelector('.wind-streaks');
     const gustBtn = figure.querySelector('[data-wind-gust]');
     const statusEl = figure.querySelector('.scene-status');
+
+    const movers = [...rotors, ...clouds, ...pines, ...grasses].map(item => item.el);
+    const twins = svg ? bakeFlatShadows(svg, movers) : new Map();
+    const withTwins = el => [el, ...(twins.get(el) || [])];
+    for (const item of [...rotors, ...clouds, ...pines, ...grasses]) item.nodes = withTwins(item.el);
+    const setAttr = (item, value) => { for (const n of item.nodes) n.setAttribute('transform', value); };
+    const setStyle = (item, value) => { for (const n of item.nodes) n.style.transform = value; };
+
+    // Gusts enter from the left and travel across the scene as a wind front.
+    const FRONT_SPEED = 1300; // viewBox units per second
+    const IDLE_FRAME_MS = 32; // ~30 fps while nobody is interacting
+    let gusts = [];
 
     let inView = false;
     let rafId = 0;
     let lastTime = 0;
     let elapsed = 0;
-    let hoverBoost = 0;
-    let gustBoost = 0;
+    let hoverTarget = 0;
+    let hoverLevel = 0;
     let pointerX = 0;
     let pointerY = 0;
     let smoothPx = 0;
     let smoothPy = 0;
 
-    function renderStaticPose() {
-      for (const r of rotors) {
-        r.el.setAttribute('transform', `rotate(${r.angle.toFixed(1)} ${r.cx} ${r.cy})`);
+    function gustAt(x) {
+      let total = 0;
+      for (const g of gusts) {
+        const t = elapsed - g.start - x / FRONT_SPEED;
+        if (t > 0) total += g.amp * (1 - Math.exp(-t * 7)) * Math.exp(-t * 1.15);
       }
+      return total;
+    }
+
+    const windAt = x => 1 + hoverLevel + gustAt(x);
+
+    function renderStaticPose() {
+      for (const r of rotors) setAttr(r, `rotate(${r.angle.toFixed(1)} ${r.cx} ${r.cy})`);
       for (const l of parallaxLayers) l.el.style.transform = '';
-      for (const p of pines) p.el.style.transform = '';
-      for (const g of grasses) g.style.transform = '';
+      for (const p of pines) setStyle(p, '');
+      for (const g of grasses) setStyle(g, '');
       windStreaks?.classList.remove('is-blowing');
     }
 
     function step(now) {
       rafId = 0;
       if (!inView || motion.isPaused()) return;
+      const idle = hoverTarget === 0 && hoverLevel < 0.005 && gusts.length === 0
+        && Math.abs(smoothPx) < 0.002 && Math.abs(smoothPy) < 0.002;
+      if (idle && lastTime && now - lastTime < IDLE_FRAME_MS) {
+        rafId = requestAnimationFrame(step);
+        return;
+      }
       const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
       lastTime = now;
       elapsed += dt;
 
-      // Decay transient gust smoothly
-      if (gustBoost > 0.005) {
-        gustBoost *= Math.exp(-dt * 1.15);
-      } else {
-        gustBoost = 0;
-      }
+      hoverLevel += (hoverTarget - hoverLevel) * Math.min(1, dt * 2.6);
+      if (hoverTarget === 0 && hoverLevel < 0.005) hoverLevel = 0;
+      gusts = gusts.filter(g => elapsed - g.start < 7);
 
-      const targetWind = 1 + hoverBoost + gustBoost;
-      windStreaks?.classList.toggle('is-blowing', targetWind > 1.35);
+      const peakWind = Math.max(windAt(120), windAt(560), windAt(1000));
+      windStreaks?.classList.toggle('is-blowing', peakWind > 1.35);
 
-      // Update each turbine rotor around its own hub with individual inertia
+      // Each rotor responds to the wind at its own hub, with individual inertia
       for (const r of rotors) {
-        r.speedMult += (targetWind - r.speedMult) * Math.min(1, r.inertia * (dt * 60));
+        r.speedMult += (windAt(r.cx) - r.speedMult) * Math.min(1, r.inertia * (dt * 60));
         r.angle = (r.angle + r.baseDegPerSec * r.speedMult * dt) % 360;
-        r.el.setAttribute('transform', `rotate(${r.angle.toFixed(2)} ${r.cx} ${r.cy})`);
+        setAttr(r, `rotate(${r.angle.toFixed(2)} ${r.cx} ${r.cy})`);
       }
 
-      // Gently drift clouds and shift subtle ambient cloud light
-      let cloudCycle = 0;
       for (const c of clouds) {
-        c.x += c.speed * (0.75 + targetWind * 0.32) * dt;
+        c.x += c.speed * (0.75 + windAt(c.centerX + c.x) * 0.32) * dt;
         if (c.x > c.maxX) c.x = c.minX;
-        c.el.setAttribute('transform', `translate(${c.x.toFixed(1)} 0)`);
-      }
-      cloudCycle = (Math.sin(elapsed * 0.24) + 1) * 0.5;
-      if (skyShade) {
-        skyShade.setAttribute('opacity', (cloudCycle * 0.055).toFixed(3));
+        setAttr(c, `translate(${c.x.toFixed(1)} 0)`);
       }
 
-      // Subtle wind sway on pines and foreground grass anchored at roots
-      const swayAmp = 0.7 + (targetWind - 1) * 1.45;
+      // Pines and grass sway from their roots with the local wind
       for (const p of pines) {
-        const deg = Math.sin(elapsed * 1.55 + p.phase) * swayAmp + (targetWind - 1) * 0.85;
-        p.el.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+        const w = windAt(p.x) - 1;
+        const deg = Math.sin(elapsed * 1.55 + p.phase) * (0.7 + w * 1.45) + w * 0.85;
+        setStyle(p, `rotate(${deg.toFixed(2)}deg)`);
       }
-      grasses.forEach((g, idx) => {
-        const deg = Math.sin(elapsed * 2.2 + idx * 1.4) * (swayAmp * 1.35) + (targetWind - 1) * 1.4;
-        g.style.transform = `rotate(${deg.toFixed(2)}deg)`;
-      });
+      for (const g of grasses) {
+        const w = windAt(g.x) - 1;
+        const deg = Math.sin(elapsed * 2.2 + g.phase) * (0.7 + w * 1.45) * 1.35 + w * 1.4;
+        setStyle(g, `rotate(${deg.toFixed(2)}deg)`);
+      }
 
       // Smooth multi-depth diorama parallax on desktop pointer
       smoothPx += (pointerX - smoothPx) * Math.min(1, dt * 6);
@@ -145,6 +237,7 @@
         rafId = 0;
       }
       lastTime = 0;
+      gusts = [];
       windStreaks?.classList.remove('is-blowing');
     }
 
@@ -153,14 +246,15 @@
         if (statusEl) statusEl.textContent = 'Wind gust preview is disabled while reduced motion is active.';
         return;
       }
-      gustBoost = Math.min(2.6, gustBoost + 1.85);
-      if (statusEl) statusEl.textContent = 'Brief gust accelerating the three concept wind turbines.';
+      const amp = Math.min(1.85, 2.6 - gustAt(0));
+      if (amp > 0.1) gusts.push({ start: elapsed, amp });
+      if (statusEl) statusEl.textContent = 'Brief gust sweeping across the three concept wind turbines.';
       ensureRunning();
     }
 
     stage?.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse' && finePointer.matches) {
-        hoverBoost = 0.85;
+        hoverTarget = 0.85;
         ensureRunning();
       }
     });
@@ -171,7 +265,7 @@
       pointerY = ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
     }, { passive: true });
     stage?.addEventListener('pointerleave', () => {
-      hoverBoost = 0;
+      hoverTarget = 0;
       pointerX = 0;
       pointerY = 0;
     });
@@ -206,6 +300,8 @@
     if (!figure) return;
 
     const stage = figure.querySelector('.diorama-stage');
+    const svg = figure.querySelector('.diorama-svg');
+    if (svg) bakeFlatShadows(svg);
     const btnSelect = figure.querySelector('[data-orderdp-action="select"]');
     const btnAll = figure.querySelector('[data-orderdp-action="all"]');
     const statusEl = figure.querySelector('.scene-status');

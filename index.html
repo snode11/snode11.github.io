@@ -26,9 +26,42 @@
   <meta name="twitter:image" content="https://snode11.github.io/assets/social-preview.png">
   <meta name="twitter:image:alt" content="Eason Wu — AI undergraduate at BNBU. Computer vision, efficient machine learning, reinforcement learning, and scientific visualization on a cut-paper noticeboard.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=ae5430329b57">
-  <script src="site.js?v=f0716cba3602" defer></script>
-  <script src="scenes.js?v=bb4de1a8fcb0" defer></script>
+  <script>
+    // Sets the noticeboard time of day before first paint; site.js keeps it current.
+    // Sunrise and sunset follow a seasonal day-length model (no location access):
+    // a 12 h ± 2 h day centred on 12:15 local solar time, shifted by one hour while daylight
+    // saving is in effect; zones whose DST falls in January are treated as southern hemisphere.
+    (function () {
+      function paperTimeOfDay(now) {
+        var override = /[?&]tod=(morning|day|sunset|night)(?:&|$)/.exec(window.location.search);
+        if (override) return { tod: override[1], msUntilChange: null };
+        var year = now.getFullYear();
+        var jan = -new Date(year, 0, 1).getTimezoneOffset();
+        var jul = -new Date(year, 6, 1).getTimezoneOffset();
+        var dst = -now.getTimezoneOffset() > Math.min(jan, jul) ? 1 : 0;
+        var south = jan > jul;
+        var dayOfYear = (now - new Date(year, 0, 1)) / 864e5;
+        var season = Math.cos(2 * Math.PI * (dayOfYear - 172) / 365.25);
+        var dayLength = 12 + 2 * (south ? -season : season);
+        var noon = 12.25 + dst;
+        var sunrise = noon - dayLength / 2;
+        var sunset = noon + dayLength / 2;
+        var hour = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+        // Starts of morning, day, sunset and night, in local hours
+        var bounds = [sunrise - 0.5, sunrise + 2.5, sunset - 1, sunset + 0.75];
+        var names = ['night', 'morning', 'day', 'sunset', 'night'];
+        var i = 0;
+        while (i < 4 && hour >= bounds[i]) i++;
+        var next = i < 4 ? bounds[i] : bounds[0] + 24;
+        return { tod: names[i], msUntilChange: (next - hour) * 3600000 };
+      }
+      window.__paperTimeOfDay = paperTimeOfDay;
+      document.documentElement.setAttribute('data-time-of-day', paperTimeOfDay(new Date()).tod);
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=4ef6608b4825">
+  <script src="site.js?v=41b4b33ab275" defer></script>
+  <script src="scenes.js?v=a1d1424d88db" defer></script>
 </head>
 <body>
   <svg class="svg-shared-defs" aria-hidden="true" focusable="false">
@@ -53,10 +86,13 @@
 
   <div class="site-layout" id="top">
     <aside class="profile" aria-label="Profile and navigation">
-      <!-- Layered cut-paper noticeboard backdrop with depth parallax, gentle pine sway, clouds, time-of-day tint, and snow peak trigger -->
-      <div class="board-scene" data-time-of-day="day" aria-hidden="true">
-        <div class="board-ambient-wash"></div>
+      <!-- Layered cut-paper noticeboard backdrop with depth parallax, gentle pine sway, clouds, local time-of-day light, and snow peak trigger -->
+      <div class="board-scene" aria-hidden="true">
+        <div class="board-ambient-wash board-wash-morning"></div>
+        <div class="board-ambient-wash board-wash-sunset"></div>
+        <div class="board-ambient-wash board-wash-night"></div>
         <div class="board-stars">
+          <span class="board-moon"></span>
           <span class="board-star" style="left:11%;top:4.5%"></span>
           <span class="board-star" style="left:28%;top:2.8%"></span>
           <span class="board-star" style="left:44%;top:5.2%"></span>
@@ -66,11 +102,15 @@
           <span class="board-star" style="left:19%;top:9.5%"></span>
         </div>
 
-        <svg class="board-layer board-layer-far" viewBox="0 0 360 900" preserveAspectRatio="xMidYMin slice">
+        <!-- Drifting clouds sit in their own layer so their animation never repaints the mountains -->
+        <svg class="board-layer board-layer-clouds" viewBox="0 0 360 900" preserveAspectRatio="xMidYMin slice">
           <g class="board-clouds">
             <path class="board-cloud board-cloud-1" d="M-85,56 C-76,40 -54,36 -41,46 C-34,37 -16,38 -10,49 C2,47 12,55 10,63 L-89,63 Z" fill="#efe9db" opacity="0.22" />
             <path class="board-cloud board-cloud-2" d="M-110,92 C-102,80 -86,78 -76,85 C-68,78 -54,80 -49,89 C-38,88 -30,94 -32,100 L-114,100 Z" fill="#efe9db" opacity="0.16" />
           </g>
+        </svg>
+
+        <svg class="board-layer board-layer-far" viewBox="0 0 360 900" preserveAspectRatio="xMidYMin slice">
           <!-- Snow-capped mountains matching the cut-paper silhouette -->
           <g class="board-mountains" filter="url(#paper-shadow-soft)">
             <polygon points="-14,116 44,44 106,116" fill="#215543" />
@@ -116,6 +156,7 @@
           </g>
         </svg>
 
+        <div class="board-ambient-tint"></div>
         <div class="board-snow-layer" aria-hidden="true"></div>
       </div>
 
@@ -254,7 +295,6 @@
               <svg class="diorama-svg" viewBox="0 0 1120 700" width="1120" height="700" focusable="false">
                 <!-- Sky paper -->
                 <rect width="1120" height="700" fill="#4aa0d4" />
-                <rect class="wind-sky-shade" width="1120" height="700" fill="#183b54" opacity="0" />
 
                 <!-- Drifting paper clouds -->
                 <g class="wind-clouds" data-depth="0.25" filter="url(#paper-shadow-soft)">
@@ -486,7 +526,7 @@
         <!-- ==================== ORDERDP ==================== -->
         <article class="project" id="orderdp" aria-labelledby="orderdp-heading">
           <figure class="project-art" data-scene="orderdp" data-state="all">
-            <div class="diorama-stage diorama-orderdp" role="img" aria-label="Interactive cut-paper concept illustration of dynamic data pruning: six sample cards rearrange when selecting by loss to highlight both a cloud-occluded plane (hard example) and a boat mislabeled as a plane (mislabeled example)">
+            <div class="diorama-stage diorama-orderdp" role="img" aria-label="Interactive cut-paper concept illustration of dynamic data pruning: six sample cards with qualitative loss bars rearrange when selecting by loss to highlight both a cloud-occluded plane (hard example) and a boat mislabeled as a plane (mislabeled example)">
               <svg class="diorama-svg" viewBox="0 0 1120 700" width="1120" height="700" focusable="false">
                 <!-- Kraft paper worktable -->
                 <rect width="1120" height="700" fill="#e5d9be" />
@@ -509,6 +549,11 @@
                     <rect x="-109" y="-91" width="218" height="136" rx="2" fill="#7ab7dc" />
                     <!-- Clear cut-paper airplane -->
                     <path d="M-62,-16 L-12,-28 L46,-46 C58,-48 64,-38 52,-32 L8,-14 L46,12 L26,18 L-14,-4 L-44,6 L-56,20 L-68,16 L-56,-4 L-74,-10 Z" fill="#f4efe4" filter="url(#paper-shadow-soft)" />
+                    <!-- Conceptual loss bar (qualitative, not an experimental value) -->
+                    <g class="sample-loss">
+                      <rect x="-100" y="52" width="200" height="8" rx="4" fill="#e3dac4" />
+                      <rect x="-100" y="52" width="44" height="8" rx="4" fill="#9a9580" />
+                    </g>
                     <text x="0" y="84" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Plane</text>
                   </g>
                 </g>
@@ -527,6 +572,11 @@
                     <circle cx="-36" cy="18" r="6" fill="#ebe5d8" />
                     <circle cx="38" cy="18" r="15" fill="#26382f" />
                     <circle cx="38" cy="18" r="6" fill="#ebe5d8" />
+                    <!-- Conceptual loss bar (qualitative, not an experimental value) -->
+                    <g class="sample-loss">
+                      <rect x="-100" y="52" width="200" height="8" rx="4" fill="#e3dac4" />
+                      <rect x="-100" y="52" width="28" height="8" rx="4" fill="#9a9580" />
+                    </g>
                     <text x="0" y="84" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Car</text>
                   </g>
                 </g>
@@ -543,6 +593,11 @@
                     <polygon points="44,-14 66,-8 44,-1" fill="#e4a946" />
                     <polygon points="-40,8 -68,18 -46,-4" fill="#295d3f" />
                     <circle cx="28" cy="-14" r="4.5" fill="#182921" />
+                    <!-- Conceptual loss bar (qualitative, not an experimental value) -->
+                    <g class="sample-loss">
+                      <rect x="-100" y="52" width="200" height="8" rx="4" fill="#e3dac4" />
+                      <rect x="-100" y="52" width="60" height="8" rx="4" fill="#9a9580" />
+                    </g>
                     <text x="0" y="84" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Bird</text>
                   </g>
                 </g>
@@ -559,6 +614,11 @@
                     <circle cx="-18" cy="-12" r="4.5" fill="#182921" />
                     <circle cx="18" cy="-12" r="4.5" fill="#182921" />
                     <circle cx="0" cy="24" r="5.5" fill="#182921" />
+                    <!-- Conceptual loss bar (qualitative, not an experimental value) -->
+                    <g class="sample-loss">
+                      <rect x="-100" y="52" width="200" height="8" rx="4" fill="#e3dac4" />
+                      <rect x="-100" y="52" width="36" height="8" rx="4" fill="#9a9580" />
+                    </g>
                     <text x="0" y="84" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Fox</text>
                   </g>
                 </g>
@@ -573,6 +633,11 @@
                     <polygon points="-76,-14 -64,-34 -50,-28 -60,-10" fill="#d96b60" />
                     <!-- Occluding cut-paper cloud across mid-fuselage/wing (plane nose & tail stay unmistakable!) -->
                     <path d="M-58,28 C-54,-2 -24,-18 2,-6 C18,-24 54,-18 64,6 C82,5 94,16 92,30 L-62,30 Z" fill="#f7f3ea" opacity="0.96" filter="url(#paper-shadow-soft)" />
+                    <!-- Conceptual loss bar (qualitative, not an experimental value) -->
+                    <g class="sample-loss">
+                      <rect x="-100" y="52" width="200" height="8" rx="4" fill="#e3dac4" />
+                      <rect x="-100" y="52" width="172" height="8" rx="4" fill="#2f6b47" />
+                    </g>
                     <text x="0" y="84" text-anchor="middle" fill="#17382b" font-family="Nunito Sans, sans-serif" font-size="26" font-weight="700">Label: Plane</text>
                   </g>
                 </g>
@@ -590,6 +655,11 @@
                     <polygon points="-6,-54 -46,-6 -6,-6" fill="#f4cf64" filter="url(#paper-shadow-soft)" />
                     <polygon points="-62,6 64,6 46,28 -46,28" fill="#244a5c" filter="url(#paper-shadow-soft)" />
                     <!-- Wrong label stamped Plane -->
+                    <!-- Conceptual loss bar (qualitative, not an experimental value) -->
+                    <g class="sample-loss">
+                      <rect x="-100" y="52" width="200" height="8" rx="4" fill="#e3dac4" />
+                      <rect x="-100" y="52" width="190" height="8" rx="4" fill="#b84c3d" />
+                    </g>
                     <text x="0" y="84" text-anchor="middle" fill="#9c3b30" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Label: Plane</text>
                   </g>
                 </g>

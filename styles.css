@@ -169,31 +169,44 @@ img { display: block; max-width: 100%; height: auto; }
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 900ms var(--ease-out);
+  transition: opacity 2400ms var(--ease-out);
   pointer-events: none;
 }
-.board-scene[data-time-of-day="morning"] .board-ambient-wash {
-  opacity: 1;
+.board-wash-morning {
   background: radial-gradient(125% 24% at 72% 4%, rgba(247, 217, 142, 0.22) 0%, rgba(244, 207, 100, 0.06) 54%, transparent 100%);
 }
-.board-scene[data-time-of-day="sunset"] .board-ambient-wash {
-  opacity: 1;
+.board-wash-sunset {
   background: radial-gradient(125% 24% at 68% 4%, rgba(235, 152, 86, 0.22) 0%, rgba(219, 117, 109, 0.07) 56%, transparent 100%);
 }
-.board-scene[data-time-of-day="night"] .board-ambient-wash {
-  opacity: 1;
+.board-wash-night {
   background: radial-gradient(130% 34% at 50% 0%, rgba(7, 24, 42, 0.52) 0%, rgba(12, 38, 52, 0.20) 58%, transparent 100%);
 }
+html[data-time-of-day="morning"] .board-wash-morning,
+html[data-time-of-day="sunset"] .board-wash-sunset,
+html[data-time-of-day="night"] .board-wash-night { opacity: 1; }
+
+/* Whole-scene tint above mountains and pines (below sidebar content and paper snow). */
+.board-ambient-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background-color: rgba(6, 20, 38, 0);
+  transition: background-color 2400ms var(--ease-out);
+}
+html[data-time-of-day="morning"] .board-ambient-tint { background-color: rgba(250, 214, 140, 0.05); }
+html[data-time-of-day="sunset"] .board-ambient-tint { background-color: rgba(214, 120, 70, 0.08); }
+html[data-time-of-day="night"] .board-ambient-tint { background-color: rgba(6, 20, 38, 0.2); }
 
 .board-stars {
   position: absolute;
   inset: 0 0 auto 0;
   height: 28%;
   opacity: 0;
-  transition: opacity 900ms var(--ease-out);
+  transition: opacity 2400ms var(--ease-out);
   pointer-events: none;
 }
-.board-scene[data-time-of-day="night"] .board-stars { opacity: 1; }
+html[data-time-of-day="night"] .board-stars { opacity: 1; }
 .board-star {
   position: absolute;
   width: 4px;
@@ -202,10 +215,22 @@ img { display: block; max-width: 100%; height: auto; }
   transform: rotate(45deg);
   border-radius: 1px;
   opacity: 0.72;
-  animation: starTwinkle 4.8s ease-in-out infinite alternate;
 }
+/* Twinkle only runs while the stars are visible. */
+html[data-time-of-day="night"] .board-star { animation: starTwinkle 4.8s ease-in-out infinite alternate; }
 .board-star:nth-child(2n) { width: 3px; height: 3px; animation-duration: 6.2s; animation-delay: -1.7s; }
 .board-star:nth-child(3n) { animation-duration: 5.4s; animation-delay: -3.1s; }
+/* Cut-paper crescent: the offset outer shadow of an empty circle. */
+.board-moon {
+  position: absolute;
+  right: 15%;
+  top: 2.4%;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  box-shadow: 4px -3px 0 0 #f3ead2;
+  transform: rotate(-12deg);
+}
 
 @keyframes starTwinkle {
   from { opacity: 0.32; transform: rotate(45deg) scale(0.85); }
@@ -219,6 +244,7 @@ img { display: block; max-width: 100%; height: auto; }
   height: calc(100% + 16px);
   will-change: transform;
 }
+.board-layer-clouds,
 .board-layer-far { z-index: 1; }
 .board-layer-mid { z-index: 2; }
 .board-layer-front { z-index: 3; }
@@ -233,7 +259,6 @@ img { display: block; max-width: 100%; height: auto; }
 .board-pine {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  transition: transform 900ms cubic-bezier(.35, .15, .3, 1);
 }
 
 .board-snow-layer {
@@ -863,7 +888,7 @@ article.project { scroll-margin-top: 98px; }
 }
 
 /* --- Wind Farm diorama specifics --- */
-.has-reading-nav .diorama-wind { cursor: pointer; }
+.diorama-wind, .diorama-orderdp { cursor: pointer; }
 .wind-pine, .wind-grass {
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -897,8 +922,23 @@ article.project { scroll-margin-top: 98px; }
 
 .sample-card {
   transition: transform 540ms var(--ease-card), opacity 420ms var(--ease-paper);
-  will-change: transform, opacity;
 }
+/* High-loss cards move first when selecting; lower-loss cards lead when returning to all. */
+[data-scene="orderdp"][data-state="selected"] .sample-low { transition-delay: 110ms; }
+[data-scene="orderdp"][data-state="all"] .sample-high { transition-delay: 90ms; }
+/* Flat card shadow (added by scenes.js) lifts with the selected high-loss cards. */
+.sample-card-inner > .paper-flat-shadow {
+  transform: translate(2px, 4px);
+  opacity: 0.2;
+  transition: transform 540ms var(--ease-card), opacity 540ms var(--ease-card);
+}
+[data-scene="orderdp"][data-state="selected"] .sample-high .sample-card-inner > .paper-flat-shadow {
+  transform: translate(4px, 10px);
+  opacity: 0.24;
+}
+/* Labels on shrunken lower-loss cards would fall below legible size. */
+.sample-low text { transition: opacity 300ms var(--ease-paper); }
+[data-scene="orderdp"][data-state="selected"] .sample-low text { opacity: 0; }
 /* Default "all" 3x2 paper scatter */
 [data-scene="orderdp"] .sample-card[data-card="0"] { transform: translate(220px, 195px) rotate(-2.2deg) scale(1); }
 [data-scene="orderdp"] .sample-card[data-card="1"] { transform: translate(560px, 195px) rotate(1.4deg) scale(1); }
@@ -1703,7 +1743,7 @@ html[data-motion="paused"] .board-layer {
   .profile::after { display: none; }
   .board-layer-front { display: none; }
   /* Keep mobile header crisp and legible: mountain silhouette peeks subtly on top-right only, leaving left text over solid deep green */
-  .board-layer-far, .board-layer-mid {
+  .board-layer-clouds, .board-layer-far, .board-layer-mid {
     left: auto;
     right: -12px;
     width: 175px;
@@ -1711,6 +1751,7 @@ html[data-motion="paused"] .board-layer {
   }
   .board-layer-far .board-mountains polygon:nth-child(1),
   .board-layer-far .board-mountains polygon:nth-child(2) { display: none; }
+  .board-moon { right: 30%; }
   .mountain-trigger { left: auto; right: 0; width: 130px; height: 60px; z-index: 5; }
   .identity { padding-top: 4px; }
   .profile h1 { font-size: 38px; }

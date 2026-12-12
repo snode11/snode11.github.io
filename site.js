@@ -254,50 +254,56 @@
   }
 
   // ==================== LOCAL-TIME AMBIENT NOTICEBOARD LIGHTING ====================
+  // The inline <head> script sets the first value before paint; this keeps it current
+  // across time-of-day boundaries and when a background tab becomes visible again.
   const boardScene = document.querySelector('.board-scene');
+  let timeOfDayTimer = 0;
   function applyTimeOfDay() {
-    if (!boardScene) return;
-    const params = new URLSearchParams(window.location.search);
-    const override = params.get('tod');
-    if (override && ['morning', 'day', 'sunset', 'night'].includes(override)) {
-      boardScene.dataset.timeOfDay = override;
-      return;
+    clearTimeout(timeOfDayTimer);
+    const compute = window.__paperTimeOfDay;
+    if (!boardScene || typeof compute !== 'function') return;
+    const { tod, msUntilChange } = compute(new Date());
+    if (document.documentElement.dataset.timeOfDay !== tod) document.documentElement.dataset.timeOfDay = tod;
+    if (msUntilChange !== null) {
+      timeOfDayTimer = setTimeout(applyTimeOfDay, Math.min(30 * 60000, Math.max(1000, msUntilChange + 500)));
     }
-    const hour = new Date().getHours();
-    let tod = 'day';
-    if (hour >= 6 && hour < 10) tod = 'morning';
-    else if (hour >= 17 && hour < 20) tod = 'sunset';
-    else if (hour >= 20 || hour < 6) tod = 'night';
-    boardScene.dataset.timeOfDay = tod;
   }
   applyTimeOfDay();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) applyTimeOfDay();
+  });
 
   // ==================== LEFT NOTICEBOARD PARALLAX & NATURAL PINE BREEZES ====================
+  const layerClouds = document.querySelector('.board-layer-clouds');
   const layerFar = document.querySelector('.board-layer-far');
   const layerMid = document.querySelector('.board-layer-mid');
   const layerFront = document.querySelector('.board-layer-front');
   const boardPines = [...document.querySelectorAll('.board-pine')];
 
   if (boardScene && layerFar && layerMid && layerFront) {
+    const farLayers = [layerFar, layerClouds].filter(Boolean);
     let targetX = 0;
     let targetY = 0;
     let curX = 0;
     let curY = 0;
     let parallaxRaf = 0;
 
+    function resetLayers() {
+      for (const layer of [...farLayers, layerMid, layerFront]) layer.style.transform = '';
+    }
+
     function tickParallax() {
       parallaxRaf = 0;
       if (isMotionPaused() || !finePointer.matches || narrowScreen.matches) {
         curX = 0;
         curY = 0;
-        layerFar.style.transform = '';
-        layerMid.style.transform = '';
-        layerFront.style.transform = '';
+        resetLayers();
         return;
       }
       curX += (targetX - curX) * 0.08;
       curY += (targetY - curY) * 0.08;
-      layerFar.style.transform = `translate3d(${(curX * 1.6).toFixed(2)}px, ${(curY * 1.3).toFixed(2)}px, 0)`;
+      const far = `translate3d(${(curX * 1.6).toFixed(2)}px, ${(curY * 1.3).toFixed(2)}px, 0)`;
+      for (const layer of farLayers) layer.style.transform = far;
       layerMid.style.transform = `translate3d(${(curX * 3.2).toFixed(2)}px, ${(curY * 2.4).toFixed(2)}px, 0)`;
       layerFront.style.transform = `translate3d(${(curX * 5.2).toFixed(2)}px, ${(curY * 3.8).toFixed(2)}px, 0)`;
 
@@ -325,39 +331,50 @@
       requestParallax();
     });
 
-    // Low-frequency natural breeze gusts for noticeboard pine trees (asynchronous per tree)
+    // Low-frequency breezes: a few pines at a time, reached in order along the wind direction,
+    // each swinging out and settling back with a damped oscillation. Smaller pines swing
+    // further so the tip movement stays visible.
+    const pineInfo = boardPines.map(pine => {
+      const x = parseFloat((pine.dataset.pineOrigin || '0').split(',')[0]);
+      let height = 0;
+      try { height = pine.getBBox().height; } catch (_) {}
+      const amp = height > 0 ? Math.min(3, Math.max(1.5, 170 / height)) : 1.5;
+      return { pine, x, amp };
+    });
+    const SCENE_WIDTH = 360; // board-layer viewBox width
     let breezeTimeout = 0;
-    const activePineTimers = new Set();
+    const activePineAnims = new Set();
+
+    function swayPine(info, angle, delay) {
+      const ease = 'cubic-bezier(.37, 0, .63, 1)';
+      const anim = info.pine.animate([
+        { transform: 'rotate(0deg)', easing: ease },
+        { transform: `rotate(${angle.toFixed(2)}deg)`, offset: 0.3, easing: ease },
+        { transform: `rotate(${(-angle * 0.35).toFixed(2)}deg)`, offset: 0.6, easing: ease },
+        { transform: `rotate(${(angle * 0.12).toFixed(2)}deg)`, offset: 0.82, easing: ease },
+        { transform: 'rotate(0deg)' },
+      ], { duration: 2400, delay });
+      activePineAnims.add(anim);
+      const done = () => activePineAnims.delete(anim);
+      anim.onfinish = done;
+      anim.oncancel = done;
+    }
 
     function scheduleNaturalBreeze() {
       clearTimeout(breezeTimeout);
-      if (isMotionPaused() || boardPines.length === 0) return;
+      if (isMotionPaused() || pineInfo.length === 0 || typeof Element.prototype.animate !== 'function') return;
       const delay = 5200 + Math.random() * 5800;
       breezeTimeout = setTimeout(() => {
         if (isMotionPaused()) return;
-        // Pick 1–3 trees with staggered phases rather than swaying every tree in unison
         const count = 1 + Math.floor(Math.random() * 3);
-        const shuffled = [...boardPines].sort(() => Math.random() - 0.5).slice(0, count);
+        const picked = [...pineInfo].sort(() => Math.random() - 0.5).slice(0, count);
+        // Positive rotation leans the crown right, i.e. wind arriving from the left edge
         const dir = Math.random() > 0.35 ? 1 : -1;
-        shuffled.forEach((pine, idx) => {
-          const isFront = pine.classList.contains('pine-front-1') || pine.classList.contains('pine-front-2');
-          const angle = (isFront ? 1.55 : 1.15) * dir * (0.8 + Math.random() * 0.45);
-          const t1 = setTimeout(() => {
-            if (!isMotionPaused()) pine.style.transform = `rotate(${angle.toFixed(2)}deg)`;
-          }, idx * 240);
-          const t2 = setTimeout(() => {
-            if (!isMotionPaused()) pine.style.transform = `rotate(${(-angle * 0.32).toFixed(2)}deg)`;
-          }, idx * 240 + 920);
-          const t3 = setTimeout(() => {
-            pine.style.transform = '';
-            activePineTimers.delete(t1);
-            activePineTimers.delete(t2);
-            activePineTimers.delete(t3);
-          }, idx * 240 + 1850);
-          activePineTimers.add(t1);
-          activePineTimers.add(t2);
-          activePineTimers.add(t3);
-        });
+        const windEdge = dir > 0 ? 0 : SCENE_WIDTH;
+        for (const info of picked) {
+          const reachDelay = (Math.abs(info.x - windEdge) / SCENE_WIDTH) * 650;
+          swayPine(info, info.amp * dir * (0.8 + Math.random() * 0.45), reachDelay);
+        }
         scheduleNaturalBreeze();
       }, delay);
     }
@@ -365,16 +382,12 @@
     motionListeners.add(paused => {
       if (paused) {
         clearTimeout(breezeTimeout);
-        for (const t of activePineTimers) clearTimeout(t);
-        activePineTimers.clear();
-        for (const pine of boardPines) pine.style.transform = '';
+        for (const anim of [...activePineAnims]) anim.cancel();
         if (parallaxRaf) {
           cancelAnimationFrame(parallaxRaf);
           parallaxRaf = 0;
         }
-        layerFar.style.transform = '';
-        layerMid.style.transform = '';
-        layerFront.style.transform = '';
+        resetLayers();
       } else {
         scheduleNaturalBreeze();
       }
