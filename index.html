@@ -59,9 +59,9 @@
       document.documentElement.setAttribute('data-time-of-day', paperTimeOfDay(new Date()).tod);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=4ef6608b4825">
-  <script src="site.js?v=41b4b33ab275" defer></script>
-  <script src="scenes.js?v=a1d1424d88db" defer></script>
+  <link rel="stylesheet" href="styles.css?v=588e9bd0c3d0">
+  <script src="site.js?v=e0c82394f06b" defer></script>
+  <script src="scenes.js?v=e5fead6c362d" defer></script>
 </head>
 <body>
   <svg class="svg-shared-defs" aria-hidden="true" focusable="false">
@@ -161,7 +161,28 @@
       </div>
 
       <!-- Subtle clickable snow-peak trigger for the snowflake easter egg -->
-      <button class="mountain-trigger" type="button" aria-label="Tap snowy peaks for a gentle paper snowfall" title="Snowy peaks"></button>
+      <button class="mountain-trigger" type="button" aria-label="Tap snowy peaks for a gentle paper snowfall" title="Tap snowy peaks for paper snowfall"></button>
+
+      <!-- Discreet cut-paper sky emblem to preview morning / day / sunset / night sidebar lighting -->
+      <button class="sky-tod-btn" type="button" aria-label="Preview sidebar time-of-day lighting" title="Preview morning, day, sunset &amp; night lighting">
+        <svg class="sky-tod-icon" viewBox="0 0 22 22" width="17" height="17" aria-hidden="true" focusable="false">
+          <g class="tod-glyph-sun">
+            <circle cx="11" cy="11" r="4.3" fill="currentColor" />
+            <path d="M11,2.4 V4.6 M11,17.4 V19.6 M2.4,11 H4.6 M17.4,11 H19.6 M4.9,4.9 L6.5,6.5 M15.5,15.5 L17.1,17.1 M17.1,4.9 L15.5,6.5 M6.5,15.5 L4.9,17.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </g>
+          <g class="tod-glyph-horizon">
+            <path d="M2.5,15.5 H19.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            <path d="M6.2,15.5 A4.8,4.8 0 0 1 15.8,15.5 Z" fill="currentColor" />
+            <path d="M11,5.2 V7.6 M4.8,9.4 L6.6,11 M17.2,9.4 L15.4,11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </g>
+          <g class="tod-glyph-moon">
+            <path d="M14.8,14.9 A5.8,5.8 0 0 1 8.6,4.6 A6.2,6.2 0 1 0 17.2,13.6 A5.6,5.6 0 0 1 14.8,14.9 Z" fill="currentColor" />
+            <circle cx="16.2" cy="6.2" r="1.15" fill="currentColor" />
+          </g>
+        </svg>
+        <span class="sky-tod-toast" aria-hidden="true"></span>
+      </button>
+      <span class="sr-only sky-tod-status" role="status" aria-live="polite"></span>
 
       <div class="profile-inner">
         <div class="identity">
@@ -428,7 +449,7 @@
             </div>
             <div class="workspace-pair">
               <figure class="workspace-shot">
-                <a class="screenshot-link" href="assets/wind-manual-control.webp" target="_blank" rel="noopener noreferrer" data-screenshot data-media-kind="screenshot" data-preview="assets/wind-manual-control-1600.webp" data-title="Manual turbine control" aria-label="View the manual turbine control screenshot">
+                <a class="screenshot-link" href="assets/wind-manual-control.webp" target="_blank" rel="noopener noreferrer" data-screenshot data-media-kind="screenshot" data-preview="assets/wind-manual-control-1600.webp" data-title="Manual turbine control" data-short-title="Manual control" aria-label="View the manual turbine control screenshot">
                   <img src="assets/wind-manual-control-800.webp" srcset="assets/wind-manual-control-800.webp 800w, assets/wind-manual-control-1600.webp 1600w" sizes="auto, (max-width: 560px) calc(100vw - 108px), (max-width: 720px) calc(100vw - 165px), (max-width: 900px) 40vw, (max-width: 1100px) calc(100vw - 480px), 32vw" width="3456" height="2104" loading="lazy" decoding="async" alt="Blender workspace showing three wind turbines and a control panel for yaw, blade pitch, rotor speed, and playback">
                   <span class="screenshot-zoom">View screenshot <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></span>
                 </a>
@@ -439,7 +460,7 @@
                 </figcaption>
               </figure>
               <figure class="workspace-shot">
-                <a class="screenshot-link" href="assets/wind-blade-reconstruction.webp" target="_blank" rel="noopener noreferrer" data-screenshot data-media-kind="screenshot" data-preview="assets/wind-blade-reconstruction-1600.webp" data-title="Three-blade reconstruction" aria-label="View the three-blade reconstruction screenshot">
+                <a class="screenshot-link" href="assets/wind-blade-reconstruction.webp" target="_blank" rel="noopener noreferrer" data-screenshot data-media-kind="screenshot" data-preview="assets/wind-blade-reconstruction-1600.webp" data-title="Three-blade reconstruction" data-short-title="3-blade fit" aria-label="View the three-blade reconstruction screenshot">
                   <img src="assets/wind-blade-reconstruction-800.webp" srcset="assets/wind-blade-reconstruction-800.webp 800w, assets/wind-blade-reconstruction-1600.webp 1600w" sizes="auto, (max-width: 560px) calc(100vw - 108px), (max-width: 720px) calc(100vw - 165px), (max-width: 900px) 40vw, (max-width: 1100px) calc(100vw - 480px), 32vw" width="3456" height="2104" loading="lazy" decoding="async" alt="A simulated turbine at left and its three estimated blades at right, with green and amber shading on the blades">
                   <span class="screenshot-zoom">View screenshot <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></span>
                 </a>
@@ -469,7 +490,7 @@
               </div>
             </div>
             <figure class="workspace-shot research-shot">
-              <a class="screenshot-link" href="assets/wind-x100-estimate.webp" target="_blank" rel="noopener noreferrer" data-screenshot data-media-kind="screenshot" data-title="X100 point cloud and estimated tip" aria-label="View the simulated X100 point cloud and blade-tip estimate">
+              <a class="screenshot-link" href="assets/wind-x100-estimate.webp" target="_blank" rel="noopener noreferrer" data-screenshot data-media-kind="screenshot" data-title="X100 point cloud and estimated tip" data-short-title="X100 radar" aria-label="View the simulated X100 point cloud and blade-tip estimate">
                 <img src="assets/wind-x100-estimate-800.webp" srcset="assets/wind-x100-estimate-800.webp 800w, assets/wind-x100-estimate.webp 1640w" sizes="auto, (max-width: 560px) calc(100vw - 108px), (max-width: 900px) calc(100vw - 164px), (max-width: 1180px) calc(100vw - 460px), (max-width: 1640px) calc(74.7vw - 286px), 960px" width="1640" height="858" loading="lazy" decoding="async" alt="Simulated X100 point cloud in the nacelle X–Z plane, with an orange fitted blade segment ending in a cross beside the tower returns">
                 <span class="screenshot-zoom">View screenshot <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></span>
               </a>
@@ -488,6 +509,28 @@
               <div class="detail-group">
                 <h4>Recovering shape from camera views</h4>
                 <p>I fitted a three-blade model to calibrated image contours using 13 variables for rotor angle, blade pitch and flapwise/edgewise bending. In a separate single-blade study across six frames from three simulated videos, a 19-parameter B-spline model cut mean surface distance from <strong>0.349 m to 0.184 m</strong> relative to a prior-only baseline, though fitted dimensions near the root degraded and full-shape accuracy remains open. Separately, I implemented a hub-constrained total least squares clearance estimator that reduced blade-tip–tower clearance MAE from <strong>4.27 m to 0.78 m</strong> over secant extrapolation in a three-turbine simulation (pending formal acceptance).</p>
+                <div class="metric-strips metric-strips-error" aria-label="Simulated error comparisons">
+                  <div class="metric-row" data-metric-bar>
+                    <div class="metric-head">
+                      <span class="metric-label">19-param B-spline surface distance <span class="metric-note">(6 sim frames vs. prior-only)</span></span>
+                      <span class="metric-values"><span class="metric-before">0.349 m</span> <span aria-hidden="true">→</span> <strong class="metric-after">0.184 m</strong></span>
+                    </div>
+                    <div class="metric-track" aria-hidden="true">
+                      <span class="metric-ghost" style="--w: 1"></span>
+                      <span class="metric-fill metric-fill-shrink" style="--from: 1; --to: 0.5272"></span>
+                    </div>
+                  </div>
+                  <div class="metric-row" data-metric-bar>
+                    <div class="metric-head">
+                      <span class="metric-label">Hub-constrained TLS tip–tower MAE <span class="metric-note">(3-turbine sim vs. secant; pending formal acceptance)</span></span>
+                      <span class="metric-values"><span class="metric-before">4.27 m</span> <span aria-hidden="true">→</span> <strong class="metric-after">0.78 m</strong></span>
+                    </div>
+                    <div class="metric-track" aria-hidden="true">
+                      <span class="metric-ghost" style="--w: 1"></span>
+                      <span class="metric-fill metric-fill-shrink" style="--from: 1; --to: 0.1827"></span>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="detail-group">
                 <h4>Inspection and replay</h4>
@@ -508,7 +551,7 @@
                 <span>Actual application screenshot</span>
               </div>
               <figure class="workspace-shot">
-                <a class="screenshot-link" href="assets/wind-camera-inspection.webp" target="_blank" rel="noopener noreferrer" data-screenshot data-media-kind="screenshot" data-preview="assets/wind-camera-inspection-1600.webp" data-title="Synchronized three-camera inspection" aria-label="View the three-camera inspection screenshot">
+                <a class="screenshot-link" href="assets/wind-camera-inspection.webp" target="_blank" rel="noopener noreferrer" data-screenshot data-media-kind="screenshot" data-preview="assets/wind-camera-inspection-1600.webp" data-title="Synchronized three-camera inspection" data-short-title="3-camera" aria-label="View the three-camera inspection screenshot">
                   <img src="assets/wind-camera-inspection-800.webp" srcset="assets/wind-camera-inspection-800.webp 800w, assets/wind-camera-inspection-1600.webp 1600w" sizes="(max-width: 560px) calc(100vw - 88px), (max-width: 900px) calc(100vw - 140px), (max-width: 1180px) calc(100vw - 450px), (max-width: 1640px) calc(74.7vw - 266px), 960px" width="1640" height="946" loading="lazy" decoding="async" alt="Blender inspection workspace with synchronized root, middle, and tip camera views and a static camera-mount diagram in the fourth pane">
                   <span class="screenshot-zoom">View screenshot <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></span>
                 </a>
@@ -530,16 +573,18 @@
               <svg class="diorama-svg" viewBox="0 0 1120 700" width="1120" height="700" focusable="false">
                 <!-- Kraft paper worktable -->
                 <rect width="1120" height="700" fill="#e5d9be" />
-                <!-- Subtle sorting zone shown when selected -->
+                <!-- Subtle sorting zone shown when selected or replaced -->
                 <g class="orderdp-zone">
                   <rect x="64" y="34" width="992" height="422" rx="10" fill="#f3ebd8" fill-opacity="0.56" stroke="#8a7e64" stroke-width="3" stroke-dasharray="14 10" />
-                  <rect x="304" y="16" width="512" height="44" rx="4" fill="#f4cf64" filter="url(#paper-shadow-soft)" />
-                  <text x="560" y="45" text-anchor="middle" fill="#17382b" font-family="Nunito Sans, sans-serif" font-size="22" font-weight="700">High-loss selection captures both:</text>
+                  <rect class="orderdp-zone-banner" x="244" y="16" width="632" height="44" rx="4" fill="#f4cf64" filter="url(#paper-shadow-soft)" />
+                  <text class="orderdp-zone-title title-selected" x="560" y="45" text-anchor="middle" fill="#17382b" font-family="Nunito Sans, sans-serif" font-size="22" font-weight="700">High-loss top-q captures both:</text>
+                  <text class="orderdp-zone-title title-replaced" x="560" y="45" text-anchor="middle" fill="#17382b" font-family="Nunito Sans, sans-serif" font-size="21" font-weight="700">Local rank replacement damps outlier &amp; retains coverage:</text>
                 </g>
 
                 <!-- Deferred tray line -->
                 <g class="orderdp-tray">
-                  <text x="560" y="492" text-anchor="middle" fill="#5b5a4b" font-family="Nunito Sans, sans-serif" font-size="19" font-weight="700">Lower-loss samples (skipped this pass)</text>
+                  <text class="orderdp-tray-title tray-selected" x="560" y="492" text-anchor="middle" fill="#5b5a4b" font-family="Nunito Sans, sans-serif" font-size="19" font-weight="700">Lower-loss samples (skipped this pass)</text>
+                  <text class="orderdp-tray-title tray-replaced" x="560" y="492" text-anchor="middle" fill="#5b5a4b" font-family="Nunito Sans, sans-serif" font-size="19" font-weight="700">Deferred lower-loss pool &amp; damped extreme outlier</text>
                 </g>
 
                 <!-- Sample Card 0: Clear Plane (low loss) -->
@@ -581,8 +626,8 @@
                   </g>
                 </g>
 
-                <!-- Sample Card 3: Bird (low loss) -->
-                <g class="sample-card sample-low" data-card="3">
+                <!-- Sample Card 3: Bird (mid-rank clean retention candidate) -->
+                <g class="sample-card sample-low sample-replacement" data-card="3">
                   <g class="sample-card-inner" filter="url(#paper-shadow)">
                     <rect x="-125" y="-105" width="250" height="210" rx="5" fill="#faf5e9" stroke="#cfc6b0" stroke-width="2" />
                     <rect x="-109" y="-91" width="218" height="136" rx="2" fill="#e8dcbb" />
@@ -664,17 +709,26 @@
                   </g>
                 </g>
 
-                <!-- High-loss callout tags (visible in selected state) -->
+                <!-- High-loss & replacement callout tags -->
                 <g class="orderdp-badges">
                   <g class="orderdp-badge badge-hard" transform="translate(335, 400)" filter="url(#paper-shadow-soft)">
                     <rect x="-166" y="-32" width="332" height="72" rx="4" fill="#e2ebdf" stroke="#2f6b47" stroke-width="3.5" />
-                    <text x="0" y="-2" text-anchor="middle" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="27" font-weight="700">Hard example</text>
+                    <text x="0" y="-2" text-anchor="middle" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="26" font-weight="700">Hard example</text>
                     <text x="0" y="25" text-anchor="middle" fill="#2d573d" font-family="Nunito Sans, sans-serif" font-size="20" font-weight="700">Cloud-occluded · true Plane</text>
                   </g>
                   <g class="orderdp-badge badge-mislabeled" transform="translate(785, 400)" filter="url(#paper-shadow-soft)">
                     <rect x="-166" y="-32" width="332" height="72" rx="4" fill="#f7e3de" stroke="#b84c3d" stroke-width="3.5" />
-                    <text x="0" y="-2" text-anchor="middle" fill="#8f3227" font-family="Nunito Sans, sans-serif" font-size="27" font-weight="700">Mislabeled example</text>
+                    <text x="0" y="-2" text-anchor="middle" fill="#8f3227" font-family="Nunito Sans, sans-serif" font-size="26" font-weight="700">Mislabeled example</text>
                     <text x="0" y="25" text-anchor="middle" fill="#8f3227" font-family="Nunito Sans, sans-serif" font-size="20" font-weight="700">Ship · labeled Plane</text>
+                  </g>
+                  <g class="orderdp-badge badge-replaced" transform="translate(785, 400)" filter="url(#paper-shadow-soft)">
+                    <rect x="-190" y="-32" width="380" height="72" rx="4" fill="#e0ece8" stroke="#225b46" stroke-width="3.5" />
+                    <text x="0" y="-2" text-anchor="middle" fill="#163c2d" font-family="Nunito Sans, sans-serif" font-size="24.5" font-weight="700">Local rank replacement</text>
+                    <text x="0" y="25" text-anchor="middle" fill="#23533f" font-family="Nunito Sans, sans-serif" font-size="18.5" font-weight="700">Clean mid-rank retained · outlier damped</text>
+                  </g>
+                  <g class="orderdp-badge badge-damped" transform="translate(945, 514)" filter="url(#paper-shadow-soft)">
+                    <rect x="-102" y="-18" width="204" height="36" rx="4" fill="#f7e3de" stroke="#b84c3d" stroke-width="2.5" stroke-dasharray="6 4" />
+                    <text x="0" y="6" text-anchor="middle" fill="#8f3227" font-family="Nunito Sans, sans-serif" font-size="17.5" font-weight="700">Outlier damped</text>
                   </g>
                 </g>
 
@@ -685,7 +739,8 @@
             <figcaption class="diorama-caption">
               <span class="caption-label">Concept illustration</span>
               <div class="diorama-controls" role="group" aria-label="OrderDP selection controls">
-                <button class="scene-btn scene-btn-primary" type="button" data-orderdp-action="select" aria-pressed="false">Select by loss</button>
+                <button class="scene-btn" type="button" data-orderdp-action="selected" aria-pressed="false">Top-q loss</button>
+                <button class="scene-btn scene-btn-primary" type="button" data-orderdp-action="replaced" aria-pressed="false">Local replacement</button>
                 <button class="scene-btn" type="button" data-orderdp-action="all" aria-pressed="true">Show all</button>
               </div>
               <span class="scene-status sr-only" role="status" aria-live="polite"></span>
@@ -696,6 +751,7 @@
             <h3 id="orderdp-heading">OrderDP</h3>
             <p class="project-domain">Dynamic data pruning</p>
             <p class="project-meta">Research with <a class="inline-link" href="https://www.bnbu.edu.cn/en/info/1482/13638.htm" target="_blank" rel="noopener noreferrer">Prof. Tieyong Zeng</a>, BNBU<span class="meta-date">Since October 2026</span></p>
+            <p class="project-manuscript-note"><a class="manuscript-jump manuscript-jump-up" href="#manuscripts">IEEE TPAMI &amp; ICML 2027 manuscripts in prep</a></p>
           </header>
 
           <div class="project-body">
@@ -860,6 +916,7 @@
             <p class="project-domain">Computer vision &amp; knowledge distillation</p>
             <p class="project-meta">Independent final-year project (completed Nov 2026) &amp; ongoing empirical study<span class="meta-date">Since August 2026</span></p>
             <p class="project-mentor">Supervised by <a class="inline-link" href="https://staff.bnbu.edu.cn/chenhaowang/en" target="_blank" rel="noopener noreferrer">Dr. Chenhao Wang</a></p>
+            <p class="project-manuscript-note"><a class="manuscript-jump manuscript-jump-up" href="#manuscripts">IJCAI 2027 manuscript in prep</a></p>
           </header>
 
           <div class="project-body">
@@ -915,12 +972,12 @@
                 <rect x="128" y="304" width="864" height="92" fill="#e6dac3" />
 
                 <!-- 6 Cut-paper room floors -->
-                <rect x="128" y="102" width="260" height="190" fill="#a8bd8c" />
+                <rect class="wf-room-floor" data-wf-floor="lounge" x="128" y="102" width="260" height="190" fill="#a8bd8c" />
                 <rect x="412" y="102" width="296" height="190" fill="#8cb4d0" />
-                <rect x="732" y="102" width="260" height="190" fill="#a8bd8c" />
-                <rect x="128" y="408" width="260" height="190" fill="#8cb4d0" />
+                <rect class="wf-room-floor" data-wf-floor="study" x="732" y="102" width="260" height="190" fill="#a8bd8c" />
+                <rect class="wf-room-floor" data-wf-floor="lobby" x="128" y="408" width="260" height="190" fill="#8cb4d0" />
                 <rect x="412" y="408" width="296" height="190" fill="#a8bd8c" />
-                <rect x="732" y="408" width="260" height="190" fill="#8cb4d0" />
+                <rect class="wf-room-floor" data-wf-floor="reading" x="732" y="408" width="260" height="190" fill="#8cb4d0" />
 
                 <!-- Cut-paper room furniture (positioned clear of doorway corridors) -->
                 <g filter="url(#paper-shadow-soft)">
@@ -994,6 +1051,33 @@
                   <rect x="296" y="384" width="230" height="24" />
                   <rect x="594" y="384" width="232" height="24" />
                   <rect x="894" y="384" width="122" height="24" />
+                </g>
+
+                <!-- Cut-paper room name stamps (positioned clear of furniture, pins, and doorway routes) -->
+                <g class="wf-room-labels" aria-hidden="true">
+                  <g class="wf-room-stamp" data-wf-stamp="lounge" transform="translate(262, 128)" filter="url(#paper-shadow-soft)">
+                    <rect x="-48" y="-17" width="96" height="30" rx="3" fill="#faf5e8" fill-opacity="0.92" stroke="#5d7553" stroke-width="1.8" />
+                    <text x="0" y="4" text-anchor="middle" fill="#1b4332" font-family="Nunito Sans, sans-serif" font-size="18.5" font-weight="700">Lounge</text>
+                  </g>
+                  <g class="wf-room-stamp" data-wf-stamp="study" transform="translate(792, 266)" filter="url(#paper-shadow-soft)">
+                    <rect x="-44" y="-17" width="88" height="30" rx="3" fill="#faf5e8" fill-opacity="0.92" stroke="#5d7553" stroke-width="1.8" />
+                    <text x="0" y="4" text-anchor="middle" fill="#1b4332" font-family="Nunito Sans, sans-serif" font-size="18.5" font-weight="700">Study</text>
+                  </g>
+                  <g class="wf-room-stamp wf-room-stamp-start" transform="translate(328, 570)" filter="url(#paper-shadow-soft)">
+                    <rect x="-44" y="-17" width="88" height="30" rx="3" fill="#e6eef7" fill-opacity="0.94" stroke="#3267a8" stroke-width="1.8" />
+                    <text x="0" y="4" text-anchor="middle" fill="#1a3d66" font-family="Nunito Sans, sans-serif" font-size="18" font-weight="700">Lobby</text>
+                  </g>
+                  <g class="wf-room-stamp" data-wf-stamp="reading" transform="translate(796, 438)" filter="url(#paper-shadow-soft)">
+                    <rect x="-52" y="-17" width="104" height="30" rx="3" fill="#faf5e8" fill-opacity="0.92" stroke="#52748b" stroke-width="1.8" />
+                    <text x="0" y="4" text-anchor="middle" fill="#1b4332" font-family="Nunito Sans, sans-serif" font-size="18.5" font-weight="700">Reading</text>
+                  </g>
+                </g>
+
+                <!-- Full-room clickable & hoverable destination overlays -->
+                <g class="wf-room-hits" aria-hidden="true">
+                  <rect class="wf-room-hit" data-wf-room="lounge" x="128" y="102" width="260" height="190" fill="#fff9ea" fill-opacity="0" />
+                  <rect class="wf-room-hit" data-wf-room="study" x="732" y="102" width="260" height="190" fill="#fff9ea" fill-opacity="0" />
+                  <rect class="wf-room-hit" data-wf-room="reading" x="732" y="408" width="260" height="190" fill="#fff9ea" fill-opacity="0" />
                 </g>
 
                 <!-- Faint candidate doorway guide dots -->
@@ -1104,10 +1188,36 @@
             <article>
               <h4>Academic Registry QA</h4>
               <p>I built the retrieval backend and evaluation for a team course prototype (2025) answering BNBU academic-registry questions, then refined it individually in 2026 over 7,150 chunks from 514 sources using multilingual E5/FAISS, BM25/RRF and cross-encoder reranking with programme and entry-year filters. On offline evaluations:</p>
-              <ul class="applied-results">
-                <li>Recall@5 rose from <strong>72.5% to 92.5%</strong> on 80 held-out answerable queries</li>
-                <li>Correct-year Recall@5 rose from <strong>82.5% to 97.5%</strong> on 40 version-sensitive queries</li>
-                <li><strong>37/40 (92.5%)</strong> correct refusals and <strong>4/80 (5.0%)</strong> false refusals</li>
+              <ul class="applied-results applied-metric-list">
+                <li class="metric-row" data-metric-bar>
+                  <div class="metric-head">
+                    <span class="metric-label">Recall@5 <span class="metric-note">(80 held-out answerable queries)</span></span>
+                    <span class="metric-values"><span class="metric-before">72.5%</span> <span aria-hidden="true">→</span> <strong class="metric-after">92.5%</strong></span>
+                  </div>
+                  <div class="metric-track" aria-hidden="true">
+                    <span class="metric-fill" style="--from: 0.725; --to: 0.925"></span>
+                    <span class="metric-tick" style="left: 72.5%"></span>
+                  </div>
+                </li>
+                <li class="metric-row" data-metric-bar>
+                  <div class="metric-head">
+                    <span class="metric-label">Correct-year Recall@5 <span class="metric-note">(40 version-sensitive queries)</span></span>
+                    <span class="metric-values"><span class="metric-before">82.5%</span> <span aria-hidden="true">→</span> <strong class="metric-after">97.5%</strong></span>
+                  </div>
+                  <div class="metric-track" aria-hidden="true">
+                    <span class="metric-fill" style="--from: 0.825; --to: 0.975"></span>
+                    <span class="metric-tick" style="left: 82.5%"></span>
+                  </div>
+                </li>
+                <li class="metric-row" data-metric-bar>
+                  <div class="metric-head">
+                    <span class="metric-label">Abstention calibration</span>
+                    <span class="metric-values"><strong>37/40 (92.5%)</strong> correct refusals · <strong>4/80 (5.0%)</strong> false</span>
+                  </div>
+                  <div class="metric-track" aria-hidden="true">
+                    <span class="metric-fill" style="--from: 0.5; --to: 0.925"></span>
+                  </div>
+                </li>
               </ul>
             </article>
             <article>
@@ -1279,6 +1389,7 @@
     </div>
 
     <div class="image-viewer-footer">
+      <div class="image-viewer-chips" role="group" aria-label="Jump directly to a view" hidden></div>
       <div class="image-viewer-toolbar">
         <div class="image-viewer-nav" role="group" aria-label="Screenshot navigation">
           <button class="image-viewer-prev" type="button" aria-label="Previous screenshot"><img class="ui-icon icon-prev" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"><span>Prev</span></button>

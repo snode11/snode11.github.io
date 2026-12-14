@@ -22,6 +22,8 @@
   };
 
   function paintAsShadow(node) {
+    if (node.tagName?.toLowerCase() === 'text') return false;
+    for (const txt of [...node.querySelectorAll('text')]) txt.remove();
     for (const el of [node, ...node.querySelectorAll('*')]) {
       const fill = el.getAttribute('fill');
       if (fill && fill !== 'none') el.setAttribute('fill', SHADOW_COLOR);
@@ -29,6 +31,31 @@
       if (stroke && stroke !== 'none') el.setAttribute('stroke', SHADOW_COLOR);
       for (const attr of ['filter', 'opacity', 'fill-opacity', 'stroke-opacity', 'id']) el.removeAttribute(attr);
     }
+    return true;
+  }
+
+  function resolveShadowClone(svg, source) {
+    if (source.tagName?.toLowerCase() === 'text') return null;
+    const copy = source.cloneNode(true);
+    const uses = copy.tagName.toLowerCase() === 'use' ? [copy] : [...copy.querySelectorAll('use')];
+    for (const useEl of uses) {
+      const href = useEl.getAttribute('href') || useEl.getAttribute('xlink:href');
+      const target = href && href.startsWith('#') ? svg.querySelector(href) : null;
+      if (!target) continue;
+      const expanded = target.cloneNode(true);
+      expanded.removeAttribute('id');
+      const x = parseFloat(useEl.getAttribute('x') || '0');
+      const y = parseFloat(useEl.getAttribute('y') || '0');
+      const ownTransform = useEl.getAttribute('transform') || '';
+      const shift = (x || y) ? `translate(${x} ${y})` : '';
+      const combined = [shift, ownTransform, expanded.getAttribute('transform') || ''].filter(Boolean).join(' ');
+      if (combined) expanded.setAttribute('transform', combined);
+      if (useEl === copy) {
+        return paintAsShadow(expanded) ? expanded : null;
+      }
+      useEl.replaceWith(expanded);
+    }
+    return paintAsShadow(copy) ? copy : null;
   }
 
   /**
@@ -55,9 +82,8 @@
       const insideGroup = el.tagName.toLowerCase() === 'g' && !el.hasAttribute('data-shadow-key');
       const sources = insideGroup ? [...el.children] : [el];
       for (const source of sources) {
-        const copy = source.cloneNode(true);
-        paintAsShadow(copy);
-        wrap.appendChild(copy);
+        const shadowNode = resolveShadowClone(svg, source);
+        if (shadowNode) wrap.appendChild(shadowNode);
       }
       el.removeAttribute('filter');
       if (insideGroup) el.insertBefore(wrap, el.firstChild);
@@ -302,39 +328,62 @@
     const stage = figure.querySelector('.diorama-stage');
     const svg = figure.querySelector('.diorama-svg');
     if (svg) bakeFlatShadows(svg);
-    const btnSelect = figure.querySelector('[data-orderdp-action="select"]');
-    const btnAll = figure.querySelector('[data-orderdp-action="all"]');
+    const actionBtns = [...figure.querySelectorAll('[data-orderdp-action]')];
     const statusEl = figure.querySelector('.scene-status');
 
+    const STATE_MESSAGES = {
+      all: 'Showing all six concept training samples.',
+      selected: 'Top-q loss selection: capturing both the cloud-occluded hard plane example and the mislabeled ship outlier.',
+      replaced: 'Retention-aware local rank replacement: damping the mislabeled ship outlier while retaining the hard plane example and a clean mid-rank sample.',
+    };
+    const CYCLE_ORDER = ['all', 'selected', 'replaced'];
+
     let autoPlayed = false;
-    let autoTimer = 0;
+    let autoTimers = [];
+
+    function clearAutoTimers() {
+      for (const t of autoTimers) clearTimeout(t);
+      autoTimers = [];
+    }
 
     function setState(nextState, announce = true) {
-      figure.dataset.state = nextState;
-      const isSelected = nextState === 'selected';
-      btnSelect?.setAttribute('aria-pressed', String(isSelected));
-      btnAll?.setAttribute('aria-pressed', String(!isSelected));
+      const validState = STATE_MESSAGES[nextState] ? nextState : 'all';
+      figure.dataset.state = validState;
+      for (const btn of actionBtns) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.orderdpAction === validState));
+      }
       if (announce && statusEl) {
-        statusEl.textContent = isSelected
-          ? 'Selected by loss: highlighting one cloud-occluded hard plane example and one mislabeled ship example.'
-          : 'Showing all six concept training samples.';
+        statusEl.textContent = STATE_MESSAGES[validState];
       }
     }
 
-    btnSelect?.addEventListener('click', () => {
-      clearTimeout(autoTimer);
+    for (const btn of actionBtns) {
+      btn.addEventListener('click', () => {
+        clearAutoTimers();
+        autoPlayed = true;
+        setState(btn.dataset.orderdpAction, true);
+      });
+    }
+
+    stage?.addEventListener('click', event => {
+      const card = event.target.closest?.('.sample-card');
+      clearAutoTimers();
       autoPlayed = true;
-      setState('selected', true);
-    });
-    btnAll?.addEventListener('click', () => {
-      clearTimeout(autoTimer);
-      autoPlayed = true;
-      setState('all', true);
-    });
-    stage?.addEventListener('click', () => {
-      clearTimeout(autoTimer);
-      autoPlayed = true;
-      setState(figure.dataset.state === 'selected' ? 'all' : 'selected', true);
+      if (card) {
+        // Clicking the mislabeled outlier or replacement card jumps directly to the illustrative contrast
+        const id = card.dataset.card;
+        if (id === '4' && figure.dataset.state !== 'replaced') {
+          setState('replaced', true);
+          return;
+        }
+        if (id === '1' && figure.dataset.state === 'all') {
+          setState('selected', true);
+          return;
+        }
+      }
+      const curIdx = CYCLE_ORDER.indexOf(figure.dataset.state || 'all');
+      const nextState = CYCLE_ORDER[(curIdx + 1) % CYCLE_ORDER.length];
+      setState(nextState, true);
     });
 
     if ('IntersectionObserver' in window) {
@@ -343,17 +392,24 @@
           if (entry.isIntersecting) {
             if (!autoPlayed && !motion.isAmbientDisabled()) {
               autoPlayed = true;
-              autoTimer = setTimeout(() => {
+              autoTimers.push(setTimeout(() => {
                 if (!motion.isPaused()) setState('selected', false);
-              }, 700);
+              }, 850));
+              autoTimers.push(setTimeout(() => {
+                if (!motion.isPaused()) setState('replaced', false);
+              }, 2450));
             }
           } else {
-            clearTimeout(autoTimer);
+            clearAutoTimers();
           }
         }
-      }, { threshold: 0.35 });
+      }, { threshold: 0.55 });
       obs.observe(figure);
     }
+
+    motion.subscribe(paused => {
+      if (paused) clearAutoTimers();
+    });
   }
 
   // ==================== 3. LEAFLAB REGIONAL DISTILLATION ====================
@@ -361,6 +417,8 @@
     const figure = document.querySelector('[data-scene="leaflab"]');
     if (!figure) return;
 
+    const svg = figure.querySelector('.diorama-svg');
+    if (svg) bakeFlatShadows(svg);
     const cropFrames = [...figure.querySelectorAll('.leaf-crop-frame')];
     const cropBtns = [...figure.querySelectorAll('[data-leaf-crop]')];
     const replayBtn = figure.querySelector('[data-leaf-replay]');
@@ -401,9 +459,9 @@
       setFocus('none', false);
       const steps = [
         { delay: 260, val: '0' },
-        { delay: 1350, val: '1' },
-        { delay: 2450, val: '2' },
-        { delay: 3550, val: 'none' },
+        { delay: 1320, val: '1' },
+        { delay: 2380, val: '2' },
+        { delay: 3440, val: '1' },
       ];
       for (const s of steps) {
         demoTimers.push(setTimeout(() => {
@@ -413,7 +471,7 @@
         }, s.delay));
       }
       if (announce && statusEl) {
-        statusEl.textContent = 'Replaying local crop sequence: full leaf, tip, midrib, margin, and back to full leaf.';
+        statusEl.textContent = 'Replaying local crop sequence: tip, midrib, margin, and resting on midrib transfer.';
       }
     }
 
@@ -422,7 +480,7 @@
         clearDemoTimers();
         autoPlayed = true;
         const val = btn.dataset.leafCrop;
-        if (pinnedFocus === val) {
+        if (figure.dataset.focus === val) {
           pinnedFocus = null;
           setFocus('none', true);
         } else {
@@ -443,13 +501,13 @@
       });
       frame.addEventListener('pointerleave', event => {
         if (event.pointerType === 'mouse' && finePointer.matches && pinnedFocus === null) {
-          setFocus('none', false);
+          setFocus('1', false);
         }
       });
       frame.addEventListener('click', () => {
         clearDemoTimers();
         autoPlayed = true;
-        if (pinnedFocus === idx) {
+        if (figure.dataset.focus === idx && pinnedFocus === idx) {
           pinnedFocus = null;
           setFocus('none', true);
         } else {
@@ -462,7 +520,7 @@
           event.preventDefault();
           clearDemoTimers();
           autoPlayed = true;
-          if (pinnedFocus === idx) {
+          if (figure.dataset.focus === idx && pinnedFocus === idx) {
             pinnedFocus = null;
             setFocus('none', true);
           } else {
@@ -478,6 +536,10 @@
       playDemoSequence(true);
     });
 
+    if (motion.isReduced()) {
+      setFocus('1', false);
+    }
+
     if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver(entries => {
         for (const entry of entries) {
@@ -485,17 +547,23 @@
             if (!autoPlayed && !motion.isAmbientDisabled()) {
               autoPlayed = true;
               demoTimers.push(setTimeout(() => playDemoSequence(false), 450));
+            } else if (!autoPlayed && motion.isAmbientDisabled()) {
+              autoPlayed = true;
+              setFocus('1', false);
             }
           } else {
             clearDemoTimers();
           }
         }
-      }, { threshold: 0.35 });
+      }, { threshold: 0.4 });
       obs.observe(figure);
     }
 
     motion.subscribe(paused => {
-      if (paused) clearDemoTimers();
+      if (paused) {
+        clearDemoTimers();
+        if (figure.dataset.focus === 'none' && pinnedFocus === null) setFocus('1', false);
+      }
     });
   }
 
@@ -504,12 +572,16 @@
     const figure = document.querySelector('[data-scene="wayfinder"]');
     if (!figure) return;
 
+    const svg = figure.querySelector('.diorama-svg');
+    if (svg) bakeFlatShadows(svg);
     const routePath = figure.querySelector('.wf-route-path');
     const routeShadow = figure.querySelector('.wf-route-shadow');
     const locator = figure.querySelector('.wf-locator');
     const startPin = figure.querySelector('.wf-start-pin');
     const destButtons = [...figure.querySelectorAll('[data-wf-dest]')];
     const destTargets = [...figure.querySelectorAll('[data-wf-target]')];
+    const roomHits = [...figure.querySelectorAll('[data-wf-room]')];
+    const roomStamps = [...figure.querySelectorAll('[data-wf-stamp]')];
     const replayBtn = figure.querySelector('[data-wf-replay]');
     const statusEl = figure.querySelector('.scene-status');
 
@@ -546,6 +618,15 @@
         const active = target.dataset.wfTarget === destKey;
         target.classList.toggle('is-active', active);
         target.classList.toggle('is-arrived', active && arrived);
+      }
+      for (const room of roomHits) {
+        const active = room.dataset.wfRoom === destKey;
+        room.classList.toggle('is-active', active);
+        room.classList.toggle('is-arrived', active && arrived);
+      }
+      for (const stamp of roomStamps) {
+        const active = stamp.dataset.wfStamp === destKey;
+        stamp.classList.toggle('is-active', active);
       }
     }
 
@@ -653,6 +734,22 @@
           autoPlayed = true;
           playRoute(key, true);
         }
+      });
+    });
+
+    roomHits.forEach(room => {
+      const key = room.dataset.wfRoom;
+      room.addEventListener('click', () => {
+        autoPlayed = true;
+        playRoute(key, true);
+      });
+      room.addEventListener('pointerenter', () => {
+        const target = destTargets.find(t => t.dataset.wfTarget === key);
+        target?.classList.add('is-room-hover');
+      });
+      room.addEventListener('pointerleave', () => {
+        const target = destTargets.find(t => t.dataset.wfTarget === key);
+        target?.classList.remove('is-room-hover');
       });
     });
 

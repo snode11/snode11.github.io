@@ -78,6 +78,49 @@
   const projectsSection = document.querySelector('#projects');
   const progressBar = document.querySelector('.scroll-progress-bar');
 
+  let projectIndexSlider = null;
+  let sliderVisible = false;
+  if (projectIndex && projectIndexLinks.length > 0) {
+    projectIndexSlider = document.createElement('span');
+    projectIndexSlider.className = 'project-index-slider';
+    projectIndexSlider.setAttribute('aria-hidden', 'true');
+    projectIndex.prepend(projectIndexSlider);
+    projectIndex.classList.add('has-slider');
+  }
+
+  function syncProjectIndexSlider(activeLink) {
+    if (!projectIndexSlider) return;
+    if (!activeLink || narrowScreen.matches) {
+      projectIndexSlider.style.opacity = '0';
+      sliderVisible = false;
+      return;
+    }
+    const x = activeLink.offsetLeft;
+    const y = activeLink.offsetTop;
+    const w = activeLink.offsetWidth;
+    const h = activeLink.offsetHeight;
+    if (!w || !h) {
+      projectIndexSlider.style.opacity = '0';
+      sliderVisible = false;
+      return;
+    }
+    if (!sliderVisible) {
+      projectIndexSlider.classList.add('is-snapping');
+      projectIndexSlider.style.width = `${w}px`;
+      projectIndexSlider.style.height = `${h}px`;
+      projectIndexSlider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      void projectIndexSlider.offsetWidth;
+      projectIndexSlider.classList.remove('is-snapping');
+      projectIndexSlider.style.opacity = '1';
+      sliderVisible = true;
+    } else {
+      projectIndexSlider.style.width = `${w}px`;
+      projectIndexSlider.style.height = `${h}px`;
+      projectIndexSlider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      projectIndexSlider.style.opacity = '1';
+    }
+  }
+
   document.body.classList.add('has-reading-nav');
 
   let lastActiveSectionId = pageSections[0]?.id || '';
@@ -167,13 +210,23 @@
       }
     }
 
-    for (const link of [...projectIndexLinks, ...readingDrawerLinks]) {
+    let activeDesktopProjectLink = null;
+    for (const link of projectIndexLinks) {
+      if (activeProjectId && link.hash === `#${activeProjectId}`) {
+        link.setAttribute('aria-current', 'location');
+        activeDesktopProjectLink = link;
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+    for (const link of readingDrawerLinks) {
       if (activeProjectId && link.hash === `#${activeProjectId}`) {
         link.setAttribute('aria-current', 'location');
       } else {
         link.removeAttribute('aria-current');
       }
     }
+    syncProjectIndexSlider(activeDesktopProjectLink);
 
     if (progressBar) {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
@@ -204,14 +257,16 @@
   window.addEventListener('scroll', scheduleLocationUpdate, { passive: true });
   window.addEventListener('resize', scheduleLocationUpdate, { passive: true });
   window.addEventListener('load', updateLocation);
+  document.fonts?.ready?.then(scheduleLocationUpdate, () => {});
   updateLocation();
 
-  // ==================== PUSH-PIN PRESS FEEDBACK & LOOSE-PIN EASTER EGG ====================
+  // ==================== PUSH-PIN PRESS FEEDBACK & PROGRESSIVE 3-STAGE LOOSE-PIN EASTER EGG ====================
   const tabWraps = [...document.querySelectorAll('.nav-tab-wrap')];
   for (const wrap of tabWraps) {
     const tab = wrap.querySelector('.nav-tab');
     const pin = wrap.querySelector('.nav-pin');
-    let clickTimes = [];
+    let pinStage = 0;
+    let stageResetTimer = 0;
     let looseTimer = 0;
 
     function pressPin() {
@@ -234,18 +289,25 @@
     tab?.addEventListener('pointerleave', releasePin);
     tab?.addEventListener('pointercancel', releasePin);
 
-    // Clicking the push-pin itself (separate from link navigation): press feedback + 3 rapid clicks loosens pin!
+    // Progressive loosening: click 1 tilts -7deg, click 2 tilts -15deg with paper sag, click 3 drops & recovers!
     pin?.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
       if (isAmbientDisabled() || wrap.classList.contains('is-loose')) return;
-      pressPin();
-      setTimeout(releasePin, 110);
-      const now = performance.now();
-      clickTimes = clickTimes.filter(t => now - t < 2400);
-      clickTimes.push(now);
-      if (clickTimes.length >= 3) {
-        clickTimes = [];
+      clearTimeout(stageResetTimer);
+      pinStage += 1;
+
+      if (pinStage < 3) {
+        wrap.dataset.pinStage = String(pinStage);
+        pressPin();
+        setTimeout(releasePin, 110);
+        stageResetTimer = setTimeout(() => {
+          pinStage = 0;
+          delete wrap.dataset.pinStage;
+        }, 2800);
+      } else {
+        pinStage = 0;
+        delete wrap.dataset.pinStage;
         wrap.classList.add('is-loose');
         clearTimeout(looseTimer);
         looseTimer = setTimeout(() => wrap.classList.remove('is-loose'), 1750);
@@ -253,13 +315,33 @@
     });
   }
 
-  // ==================== LOCAL-TIME AMBIENT NOTICEBOARD LIGHTING ====================
+  // ==================== LOCAL-TIME AMBIENT NOTICEBOARD LIGHTING & SKY PREVIEW ====================
   // The inline <head> script sets the first value before paint; this keeps it current
-  // across time-of-day boundaries and when a background tab becomes visible again.
+  // across time-of-day boundaries and lets curious visitors cycle all 4 lighting moods.
   const boardScene = document.querySelector('.board-scene');
+  const skyTodBtn = document.querySelector('.sky-tod-btn');
+  const skyTodToast = skyTodBtn?.querySelector('.sky-tod-toast');
+  const skyTodStatus = document.querySelector('.sky-tod-status');
+  const TOD_ORDER = ['morning', 'day', 'sunset', 'night'];
+  const TOD_LABELS = {
+    morning: 'Dawn light',
+    day: 'Daylight',
+    sunset: 'Sunset glow',
+    night: 'Night sky',
+  };
+  let manualTodOverride = null;
+  let manualStepsTaken = 0;
+  let todToastTimer = 0;
   let timeOfDayTimer = 0;
+
   function applyTimeOfDay() {
     clearTimeout(timeOfDayTimer);
+    if (manualTodOverride) {
+      if (document.documentElement.dataset.timeOfDay !== manualTodOverride) {
+        document.documentElement.dataset.timeOfDay = manualTodOverride;
+      }
+      return;
+    }
     const compute = window.__paperTimeOfDay;
     if (!boardScene || typeof compute !== 'function') return;
     const { tod, msUntilChange } = compute(new Date());
@@ -271,6 +353,36 @@
   applyTimeOfDay();
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) applyTimeOfDay();
+  });
+
+  function showTodToast(label, announceText) {
+    if (skyTodToast) {
+      skyTodToast.textContent = label;
+      skyTodToast.classList.add('is-visible');
+      clearTimeout(todToastTimer);
+      todToastTimer = setTimeout(() => skyTodToast.classList.remove('is-visible'), 1650);
+    }
+    if (skyTodStatus) skyTodStatus.textContent = announceText;
+  }
+
+  skyTodBtn?.addEventListener('click', () => {
+    if (manualStepsTaken >= TOD_ORDER.length) {
+      manualTodOverride = null;
+      manualStepsTaken = 0;
+      skyTodBtn.removeAttribute('data-preview-active');
+      applyTimeOfDay();
+      const restored = document.documentElement.dataset.timeOfDay || 'day';
+      showTodToast('Local time', `Restored local time lighting (${TOD_LABELS[restored] || restored}).`);
+      return;
+    }
+    const current = document.documentElement.dataset.timeOfDay || 'day';
+    const curIdx = Math.max(0, TOD_ORDER.indexOf(current));
+    const nextTod = TOD_ORDER[(curIdx + 1) % TOD_ORDER.length];
+    manualTodOverride = nextTod;
+    manualStepsTaken += 1;
+    skyTodBtn.setAttribute('data-preview-active', 'true');
+    applyTimeOfDay();
+    showTodToast(TOD_LABELS[nextTod], `Previewing ${TOD_LABELS[nextTod].toLowerCase()} on noticeboard sidebar.`);
   });
 
   // ==================== LEFT NOTICEBOARD PARALLAX & NATURAL PINE BREEZES ====================
@@ -399,42 +511,52 @@
   const mountainTrigger = document.querySelector('.mountain-trigger');
   const snowLayer = document.querySelector('.board-snow-layer');
   if (mountainTrigger && snowLayer) {
-    let lastSnowTime = 0;
     const SNOW_COOLDOWN = 2800;
+    let lastSnowTime = -SNOW_COOLDOWN;
+    let lastHintTime = -2400;
 
-    mountainTrigger.addEventListener('click', () => {
-      if (isAmbientDisabled()) return;
-      const now = performance.now();
-      if (now - lastSnowTime < SNOW_COOLDOWN) return;
-      lastSnowTime = now;
-
+    function spawnSnowflakes(count, maxFallRatio = 1) {
       const boardHeight = boardScene?.clientHeight || 620;
-      const flakeCount = narrowScreen.matches ? 10 : 15;
       const flakes = [];
-
-      for (let i = 0; i < flakeCount; i++) {
+      for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
         flake.className = 'paper-flake';
-        const size = 5 + Math.random() * 6;
-        const left = 5 + Math.random() * 90;
-        const dur = 3.1 + Math.random() * 1.9;
-        const delay = Math.random() * 650;
-        const drift = (Math.random() - 0.5) * 46;
+        const size = 4.8 + Math.random() * (count <= 3 ? 3.4 : 6);
+        const left = (count <= 3 ? 52 : 5) + Math.random() * (count <= 3 ? 36 : 90);
+        const dur = (count <= 3 ? 2.2 : 3.1) + Math.random() * (count <= 3 ? 0.9 : 1.9);
+        const delay = Math.random() * (count <= 3 ? 220 : 650);
+        const drift = (Math.random() - 0.5) * (count <= 3 ? 24 : 46);
         const rot = (Math.random() > 0.5 ? 1 : -1) * (110 + Math.random() * 140);
         flake.style.left = `${left.toFixed(1)}%`;
         flake.style.setProperty('--flake-size', `${size.toFixed(1)}px`);
         flake.style.setProperty('--flake-dur', `${dur.toFixed(2)}s`);
         flake.style.setProperty('--flake-delay', `${delay.toFixed(0)}ms`);
         flake.style.setProperty('--flake-drift', `${drift.toFixed(1)}px`);
-        flake.style.setProperty('--flake-fall', `${(boardHeight * (0.72 + Math.random() * 0.28)).toFixed(0)}px`);
+        flake.style.setProperty('--flake-fall', `${(boardHeight * maxFallRatio * (0.68 + Math.random() * 0.32)).toFixed(0)}px`);
         flake.style.setProperty('--flake-rot', `${rot.toFixed(0)}deg`);
         snowLayer.append(flake);
         flakes.push(flake);
       }
-
       setTimeout(() => {
         for (const flake of flakes) flake.remove();
-      }, 5900);
+      }, count <= 3 ? 3500 : 5900);
+    }
+
+    // Gentle hover affordance: 2 tiny snow specks drift from the right peak so visitors discover it
+    mountainTrigger.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || !finePointer.matches || isAmbientDisabled()) return;
+      const now = performance.now();
+      if (now - lastHintTime < 2200 || now - lastSnowTime < SNOW_COOLDOWN) return;
+      lastHintTime = now;
+      spawnSnowflakes(2, 0.32);
+    });
+
+    mountainTrigger.addEventListener('click', () => {
+      if (isAmbientDisabled()) return;
+      const now = performance.now();
+      if (now - lastSnowTime < SNOW_COOLDOWN) return;
+      lastSnowTime = now;
+      spawnSnowflakes(narrowScreen.matches ? 10 : 15, 1);
     });
   }
 
@@ -458,6 +580,7 @@
     const viewerPrev = imageViewer.querySelector('.image-viewer-prev');
     const viewerNext = imageViewer.querySelector('.image-viewer-next');
     const viewerCount = imageViewer.querySelector('.image-viewer-count');
+    const viewerChipsWrap = imageViewer.querySelector('.image-viewer-chips');
     const viewerMoreBtn = imageViewer.querySelector('.viewer-more-btn');
     const viewerMoreMenu = imageViewer.querySelector('.viewer-more-menu');
 
@@ -472,8 +595,27 @@
     let panX = 0;
     let panY = 0;
     const preloadedUrls = new Set();
+    const viewerChipBtns = [];
 
     if (viewerNav && screenshotLinks.length <= 1) viewerNav.hidden = true;
+
+    if (viewerChipsWrap && screenshotLinks.length > 1) {
+      viewerChipsWrap.hidden = false;
+      screenshotLinks.forEach((link, idx) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'viewer-chip';
+        chip.textContent = link.dataset.shortTitle || link.dataset.title || `View ${idx + 1}`;
+        chip.setAttribute('aria-label', `Jump to ${link.dataset.title || chip.textContent} (${idx + 1} of ${screenshotLinks.length})`);
+        chip.addEventListener('click', () => {
+          if (idx === currentIndex) return;
+          loadScreenshotAt(idx, true);
+          if (viewerImage.complete && viewerImage.naturalWidth) showLoadedImage();
+        });
+        viewerChipsWrap.append(chip);
+        viewerChipBtns.push(chip);
+      });
+    }
 
     function setMoreOpen(open) {
       if (!viewerMoreBtn || !viewerMoreMenu) return;
@@ -638,7 +780,12 @@
         return;
       }
       applyTransform(false);
-      viewerHelp.textContent = fitHelpMessage();
+      if (scale > 1.04) {
+        const terms = mediaTerms();
+        viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag or two-finger scroll to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
+      } else {
+        viewerHelp.textContent = fitHelpMessage();
+      }
     }
 
     function loadScreenshotAt(index, swapAnim = false) {
@@ -673,6 +820,10 @@
       for (const orig of viewerOriginalLinks) orig.href = currentFullSrc;
       for (const lbl of viewerOriginalLabels) lbl.textContent = terms.originalLabel;
       if (viewerCount) viewerCount.textContent = `${currentIndex + 1} / ${total}`;
+      viewerChipBtns.forEach((chip, idx) => {
+        if (idx === currentIndex) chip.setAttribute('aria-current', 'true');
+        else chip.removeAttribute('aria-current');
+      });
       preloadAdjacent(currentIndex);
     }
 
@@ -877,6 +1028,31 @@
     viewerViewport.addEventListener('pointerup', handlePointerEnd);
     viewerViewport.addEventListener('pointercancel', handlePointerEnd);
 
+    // macOS trackpad pinch-to-zoom (wheel + ctrlKey/metaKey) & zoomed two-finger trackpad pan
+    viewerViewport.addEventListener('wheel', event => {
+      if (viewerImage.hidden || !imageViewer.open) return;
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        const actualMax = getActualScale();
+        const dy = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+        const factor = Math.exp(-dy * 0.011);
+        const nextScale = Math.max(1, Math.min(actualMax, scale * factor));
+        if (nextScale > 1.18 && currentFullSrc && viewerImage.src !== currentFullSrc) {
+          viewerImage.src = currentFullSrc;
+        }
+        zoomToPoint(nextScale, event.clientX, event.clientY, false);
+        return;
+      }
+      if (scale > 1.04) {
+        event.preventDefault();
+        const dx = event.deltaMode === 1 ? event.deltaX * 16 : event.deltaX;
+        const dy = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+        panX -= dx;
+        panY -= dy;
+        applyTransform(false);
+      }
+    }, { passive: false });
+
     // FLIP shared-element open and close transition
     let closingTimer = 0;
     let activeGhost = null;
@@ -1076,43 +1252,182 @@
     });
   }
 
-  // ==================== DETAILS COLLAPSE CONTROL ====================
-  for (const button of document.querySelectorAll('.details-collapse')) {
-    button.addEventListener('click', () => {
-      const details = button.closest('details');
-      if (!details) return;
-      const summary = details.querySelector('summary');
-      details.open = false;
-      if (summary) {
-        if (summary.getBoundingClientRect().top < 24) {
+  // ==================== CROSS-BROWSER SMOOTH DETAILS FOLDING & COLLAPSE ====================
+  const activeDetailAnims = new Map();
+
+  function cancelDetailAnim(details) {
+    const running = activeDetailAnims.get(details);
+    if (running) {
+      activeDetailAnims.delete(details);
+      running.onfinish = null;
+      running.oncancel = null;
+      running.cancel();
+    }
+    details.style.height = '';
+    details.style.overflow = '';
+    delete details.dataset.animating;
+  }
+
+  function openDetailsSmooth(details) {
+    if (isAmbientDisabled() || typeof details.animate !== 'function') {
+      cancelDetailAnim(details);
+      details.open = true;
+      scheduleLocationUpdate();
+      return;
+    }
+    const startH = details.offsetHeight;
+    cancelDetailAnim(details);
+    details.open = true;
+    const endH = details.scrollHeight;
+    if (Math.abs(endH - startH) < 4) {
+      scheduleLocationUpdate();
+      return;
+    }
+    details.style.overflow = 'hidden';
+    details.dataset.animating = 'opening';
+    const anim = details.animate(
+      [{ height: `${startH}px` }, { height: `${endH}px` }],
+      { duration: 280, easing: 'cubic-bezier(.22, .8, .3, 1)' }
+    );
+    activeDetailAnims.set(details, anim);
+    const cleanup = () => {
+      activeDetailAnims.delete(details);
+      details.style.height = '';
+      details.style.overflow = '';
+      delete details.dataset.animating;
+      scheduleLocationUpdate();
+    };
+    anim.onfinish = cleanup;
+    anim.oncancel = cleanup;
+  }
+
+  function closeDetailsSmooth(details, returnFocusToSummary = false) {
+    const summary = details.querySelector('summary');
+    const finishScrollAndFocus = () => {
+      if (returnFocusToSummary && summary) {
+        if (summary.getBoundingClientRect().top < 36) {
           summary.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
         }
         summary.focus({ preventScroll: true });
       }
+      scheduleLocationUpdate();
+    };
+
+    if (isAmbientDisabled() || typeof details.animate !== 'function') {
+      cancelDetailAnim(details);
+      details.open = false;
+      finishScrollAndFocus();
+      return;
+    }
+
+    const startH = details.offsetHeight;
+    cancelDetailAnim(details);
+    const endH = summary ? summary.offsetHeight : 44;
+    if (Math.abs(startH - endH) < 4) {
+      details.open = false;
+      finishScrollAndFocus();
+      return;
+    }
+
+    details.style.overflow = 'hidden';
+    details.dataset.animating = 'closing';
+    const anim = details.animate(
+      [{ height: `${startH}px` }, { height: `${endH}px` }],
+      { duration: 240, easing: 'cubic-bezier(.22, .8, .3, 1)' }
+    );
+    activeDetailAnims.set(details, anim);
+    anim.onfinish = () => {
+      activeDetailAnims.delete(details);
+      details.open = false;
+      details.style.height = '';
+      details.style.overflow = '';
+      delete details.dataset.animating;
+      finishScrollAndFocus();
+    };
+    anim.oncancel = () => {
+      activeDetailAnims.delete(details);
+      details.style.height = '';
+      details.style.overflow = '';
+      delete details.dataset.animating;
+    };
+  }
+
+  for (const details of document.querySelectorAll('details.project-details')) {
+    const summary = details.querySelector('summary');
+    summary?.addEventListener('click', event => {
+      if (isAmbientDisabled() || typeof details.animate !== 'function') return;
+      event.preventDefault();
+      if (!details.open || details.dataset.animating === 'closing') {
+        openDetailsSmooth(details);
+      } else {
+        closeDetailsSmooth(details, false);
+      }
     });
   }
 
-  // ==================== ARRIVAL MARK ON IN-PAGE JUMPS ====================
+  for (const button of document.querySelectorAll('.details-collapse')) {
+    button.addEventListener('click', () => {
+      const details = button.closest('details');
+      if (!details) return;
+      closeDetailsSmooth(details, true);
+    });
+  }
+
+  // ==================== HAND-DRAWN SVG ARRIVAL MARK ON IN-PAGE JUMPS ====================
   function markArrival(hash) {
-    if (reducedMotion.matches || !hash || hash === '#top' || hash === '#main') return;
+    if (reducedMotion.matches || isAmbientDisabled() || !hash || hash === '#top' || hash === '#main') return;
     const target = document.querySelector(hash);
     if (!target) return;
     const heading = target.matches('h2, h3') ? target : target.querySelector('h2, h3');
     if (!heading || heading.classList.contains('intro-heading')) return;
-    heading.querySelector('.arrival-mark')?.remove();
+    for (const old of heading.querySelectorAll('.arrival-mark')) old.remove();
+
     const range = document.createRange();
     range.selectNodeContents(heading);
-    const rects = [...range.getClientRects()].filter(rect => rect.width > 0);
-    const lastRect = rects[rects.length - 1] || range.getBoundingClientRect();
+    const rawRects = [...range.getClientRects()].filter(rect => rect.width > 4);
+    const rects = rawRects.length > 0 ? rawRects.slice(0, 3) : [range.getBoundingClientRect()];
     const headingRect = heading.getBoundingClientRect();
-    const leftOffset = Math.max(0, lastRect.left - headingRect.left);
-    const mark = document.createElement('span');
-    mark.className = 'arrival-mark';
-    mark.setAttribute('aria-hidden', 'true');
-    mark.style.left = `${leftOffset - 4}px`;
-    mark.style.width = `${Math.min(lastRect.width + 8, heading.clientWidth - leftOffset + 4)}px`;
-    heading.append(mark);
-    setTimeout(() => mark.remove(), 2200);
+
+    const created = [];
+    rects.forEach((rect, idx) => {
+      if (!rect || rect.width <= 0) return;
+      const leftOffset = Math.max(0, rect.left - headingRect.left);
+      const left = leftOffset - 4;
+      const w = Math.max(24, Math.min(rect.width + 8, heading.clientWidth - leftOffset + 6));
+      const h = Math.max(10, Math.round(rect.height * 0.42));
+      const top = Math.round((rect.bottom - headingRect.top) - h * 0.88);
+
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'arrival-mark');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
+      svg.style.left = `${left.toFixed(1)}px`;
+      svg.style.top = `${top}px`;
+      svg.style.width = `${w.toFixed(1)}px`;
+      svg.style.height = `${h}px`;
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const midY = (h * 0.44).toFixed(1);
+      const startY = (h * 0.62).toFixed(1);
+      const endY = (h * 0.54).toFixed(1);
+      const strokeLen = Math.ceil(w + 14);
+      path.setAttribute('d', `M 4 ${startY} Q ${(w * 0.48).toFixed(1)} ${midY} ${Math.max(8, w - 4).toFixed(1)} ${endY}`);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', '#f4cf64');
+      path.setAttribute('stroke-width', `${Math.max(7, h * 0.72).toFixed(1)}`);
+      path.setAttribute('stroke-linecap', 'round');
+      path.style.setProperty('--mark-len', `${strokeLen}`);
+      path.style.setProperty('--mark-delay', `${idx * 105}ms`);
+      svg.append(path);
+      heading.append(svg);
+      created.push(svg);
+    });
+
+    if (created.length > 0) {
+      setTimeout(() => {
+        for (const el of created) el.remove();
+      }, 2350);
+    }
   }
 
   for (const link of document.querySelectorAll('a[href^="#"]')) {
@@ -1144,7 +1459,8 @@
     });
   }
 
-  // ==================== PROJECT ART FIRST-VIEW SETTLE ====================
+  // ==================== PROJECT ART & PUBLIC METRIC BAR FIRST-VIEW SETTLE ====================
+  const metricBars = [...document.querySelectorAll('[data-metric-bar]')];
   if ('IntersectionObserver' in window) {
     const artObserver = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -1157,6 +1473,23 @@
       art.dataset.reveal = 'pending';
       artObserver.observe(art);
     }
+
+    const metricObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.dataset.metricReady = 'done';
+        metricObserver.unobserve(entry.target);
+      }
+    }, { threshold: 0.2 });
+    for (const bar of metricBars) {
+      bar.dataset.metricReady = isAmbientDisabled() ? 'done' : 'pending';
+      if (!isAmbientDisabled()) metricObserver.observe(bar);
+    }
+    motionListeners.add(paused => {
+      if (paused) {
+        for (const bar of metricBars) bar.dataset.metricReady = 'done';
+      }
+    });
   }
 
   // ==================== FOOTER CARTMAN WAVE & FOREST FOX EASTER EGG ====================
@@ -1239,6 +1572,9 @@
   // ==================== PRINT AUTO-EXPAND ====================
   let closedBeforePrint = [];
   window.addEventListener('beforeprint', () => {
+    for (const details of document.querySelectorAll('details.project-details')) {
+      cancelDetailAnim(details);
+    }
     closedBeforePrint = [...document.querySelectorAll('details.project-details:not([open])')];
     for (const details of closedBeforePrint) details.open = true;
   });
