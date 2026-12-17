@@ -148,11 +148,15 @@
       const nextOpen = readingProjectsDrawer.hidden;
       setDrawerOpen(nextOpen);
     });
-    for (const link of readingDrawerLinks) {
+    for (const link of [...readingDrawerLinks, ...readingLinks]) {
       link.addEventListener('click', () => setDrawerOpen(false));
     }
     document.addEventListener('click', event => {
-      if (!readingProjectsDrawer.hidden && !readingNavigation.contains(event.target)) {
+      if (
+        !readingProjectsDrawer.hidden
+        && !readingProjectsDrawer.contains(event.target)
+        && !readingProjectsToggle.contains(event.target)
+      ) {
         setDrawerOpen(false);
       }
     });
@@ -164,13 +168,41 @@
     });
   }
 
+  const sectionSpyThresholds = new Map();
+
+  function getAnchorTopOffset(element) {
+    const rootPad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const elMargin = element ? (parseFloat(getComputedStyle(element).scrollMarginTop) || 0) : 0;
+    return rootPad + elMargin;
+  }
+
+  function refreshScrollThresholds() {
+    sectionSpyThresholds.clear();
+    for (const section of pageSections) {
+      sectionSpyThresholds.set(section, Math.ceil(getAnchorTopOffset(section)) + 4);
+    }
+    if (projectsSection && !sectionSpyThresholds.has(projectsSection)) {
+      sectionSpyThresholds.set(projectsSection, Math.ceil(getAnchorTopOffset(projectsSection)) + 4);
+    }
+  }
+
+  function getSectionSpyThreshold(section) {
+    if (!section) return 164;
+    if (!sectionSpyThresholds.has(section)) {
+      sectionSpyThresholds.set(section, Math.ceil(getAnchorTopOffset(section)) + 4);
+    }
+    return sectionSpyThresholds.get(section);
+  }
+
+  refreshScrollThresholds();
+
   function updateLocation() {
     framePending = false;
     if (pageSections.length === 0) return;
 
     let activeSection = pageSections[0];
     for (const section of pageSections) {
-      if (section.getBoundingClientRect().top <= 130) activeSection = section;
+      if (section.getBoundingClientRect().top <= getSectionSpyThreshold(section)) activeSection = section;
     }
     if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) {
       activeSection = pageSections[pageSections.length - 1];
@@ -206,11 +238,12 @@
     let activeProjectId = '';
     if (projectsSection) {
       const projRect = projectsSection.getBoundingClientRect();
+      const projThreshold = getSectionSpyThreshold(projectsSection);
       // On desktop the active tape stays until the pinned index itself has scrolled out.
       const trackEdge = projectIndex && !narrowScreen.matches
         ? Math.max(0, projectIndex.getBoundingClientRect().bottom)
-        : 160;
-      const inProjects = projRect.top <= 160 && projRect.bottom > trackEdge;
+        : projThreshold;
+      const inProjects = projRect.top <= projThreshold && projRect.bottom > trackEdge;
       if (inProjects && projectTargets.length > 0) {
         // A project counts as current once its heading reaches ~40% of the viewport, so the tape
         // switches when the next project actually fills the screen, not only when it reaches the bar.
@@ -275,9 +308,26 @@
   }
 
   window.addEventListener('scroll', scheduleLocationUpdate, { passive: true });
-  window.addEventListener('resize', scheduleLocationUpdate, { passive: true });
-  window.addEventListener('load', updateLocation);
-  document.fonts?.ready?.then(scheduleLocationUpdate, () => {});
+  window.addEventListener('resize', () => {
+    refreshScrollThresholds();
+    scheduleLocationUpdate();
+  }, { passive: true });
+  window.addEventListener('hashchange', () => {
+    setDrawerOpen(false);
+    scheduleLocationUpdate();
+  });
+  window.addEventListener('popstate', () => {
+    setDrawerOpen(false);
+    scheduleLocationUpdate();
+  });
+  window.addEventListener('load', () => {
+    refreshScrollThresholds();
+    updateLocation();
+  });
+  document.fonts?.ready?.then(() => {
+    refreshScrollThresholds();
+    scheduleLocationUpdate();
+  }, () => {});
   updateLocation();
 
   // ==================== PUSH-PIN PRESS FEEDBACK & PROGRESSIVE 3-STAGE LOOSE-PIN EASTER EGG ====================
@@ -498,6 +548,10 @@
       const delay = 5200 + Math.random() * 5800;
       breezeTimeout = setTimeout(() => {
         if (isMotionPaused()) return;
+        if (boardScene.classList.contains('is-offscreen')) {
+          scheduleNaturalBreeze();
+          return;
+        }
         const count = 1 + Math.floor(Math.random() * 3);
         const picked = [...pineInfo].sort(() => Math.random() - 0.5).slice(0, count);
         // Positive rotation leans the crown right, i.e. wind arriving from the left edge
@@ -525,6 +579,14 @@
       }
     });
     if (!isMotionPaused()) scheduleNaturalBreeze();
+  }
+
+  // On phones the noticeboard scene scrolls away with the page. Its stars and clouds keep
+  // restyling the page every frame even when nobody can see them, so they rest while off screen.
+  if (boardScene && 'IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      for (const entry of entries) boardScene.classList.toggle('is-offscreen', !entry.isIntersecting);
+    }).observe(boardScene);
   }
 
   // ==================== SNOWY MOUNTAIN PAPER SNOWFLAKE EASTER EGG ====================
@@ -610,10 +672,15 @@
     let currentFullSrc = '';
     let pendingZoomRequest = null;
 
-    // Unified transform-based zoom & pan state
+    // Unified transform-based zoom & pan state (1 image pixel === 1 CSS pixel at Actual size)
+    const ZOOM_EPS = 1.01;
     let scale = 1;
     let panX = 0;
     let panY = 0;
+    let isActualSizeMode = false;
+    let lastBaseW = 0;
+    let loadToken = 0;
+    let handledToken = -1;
     const preloadedUrls = new Set();
     const viewerChipBtns = [];
 
@@ -687,24 +754,56 @@
       }
     }
 
+    function setViewerImageSrc(url) {
+      loadToken += 1;
+      viewerImage.src = url;
+    }
+
+    function getFullNaturalSize() {
+      if (viewerImage.src === currentFullSrc && viewerImage.naturalWidth > 0 && viewerImage.naturalHeight > 0) {
+        return { nw: viewerImage.naturalWidth, nh: viewerImage.naturalHeight };
+      }
+      const link = screenshotLinks[currentIndex];
+      const thumb = link?.querySelector('img');
+      const attrW = Number(link?.dataset.naturalWidth || thumb?.getAttribute('width')) || 0;
+      const attrH = Number(link?.dataset.naturalHeight || thumb?.getAttribute('height')) || 0;
+      if (attrW > 0 && attrH > 0) return { nw: attrW, nh: attrH };
+      return {
+        nw: viewerImage.naturalWidth || 1600,
+        nh: viewerImage.naturalHeight || 960,
+      };
+    }
+
     function getBaseImageRect() {
-      const vw = viewerViewport.clientWidth;
-      const vh = viewerViewport.clientHeight;
-      const nw = viewerImage.naturalWidth || 1600;
-      const nh = viewerImage.naturalHeight || 960;
-      if (vw <= 0 || vh <= 0) return { w: 0, h: 0, vw, vh };
-      const ratio = Math.min(vw / nw, vh / nh);
+      const dialogOffsetW = imageViewer.offsetWidth;
+      const dialogRectW = dialogOffsetW > 0 ? imageViewer.getBoundingClientRect().width : 0;
+      const dialogScale = dialogOffsetW > 0 && dialogRectW > 0 ? dialogRectW / dialogOffsetW : 1;
+      const vpRect = viewerViewport.getBoundingClientRect();
+      const vw = vpRect.width > 0 ? vpRect.width / dialogScale : viewerViewport.clientWidth;
+      const vh = vpRect.height > 0 ? vpRect.height / dialogScale : viewerViewport.clientHeight;
+      const nw = viewerImage.naturalWidth;
+      const nh = viewerImage.naturalHeight;
+      if (!Number.isFinite(vw) || !Number.isFinite(vh) || vw <= 0 || vh <= 0 || nw <= 0 || nh <= 0) {
+        return { w: 0, h: 0, vw: Math.max(0, vw || 0), vh: Math.max(0, vh || 0) };
+      }
+      const ratio = Math.min(1, vw / nw, vh / nh);
       return { w: nw * ratio, h: nh * ratio, vw, vh };
     }
 
     function getActualScale() {
       const base = getBaseImageRect();
-      if (!base.w || !viewerImage.naturalWidth) return 2.2;
-      return Math.max(1.5, Math.min(4.5, viewerImage.naturalWidth / base.w));
+      const { nw } = getFullNaturalSize();
+      if (!Number.isFinite(base.w) || base.w <= 0 || !Number.isFinite(nw) || nw <= 0) return 1;
+      const exact = nw / base.w;
+      return Number.isFinite(exact) && exact > 1 ? exact : 1;
     }
 
     function clampPan() {
+      if (!Number.isFinite(scale) || scale < 1) scale = 1;
+      if (!Number.isFinite(panX)) panX = 0;
+      if (!Number.isFinite(panY)) panY = 0;
       const base = getBaseImageRect();
+      if (base.w > 0) lastBaseW = base.w;
       const maxX = Math.max(0, (base.w * scale - base.vw) / 2);
       const maxY = Math.max(0, (base.h * scale - base.vh) / 2);
       panX = Math.min(maxX, Math.max(-maxX, panX));
@@ -716,11 +815,11 @@
       viewerImage.style.transition = animate && !reducedMotion.matches
         ? 'transform 220ms cubic-bezier(.22, .8, .3, 1), opacity 180ms ease'
         : 'opacity 180ms ease';
-      viewerImage.style.transform = scale <= 1.01 && Math.abs(panX) < 0.5 && Math.abs(panY) < 0.5
+      const zoomed = scale > ZOOM_EPS;
+      viewerImage.style.transform = !zoomed && Math.abs(panX) < 0.5 && Math.abs(panY) < 0.5
         ? ''
-        : `translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        : `translate3d(${panX.toFixed(2)}px, ${panY.toFixed(2)}px, 0) scale(${scale.toFixed(6)})`;
 
-      const zoomed = scale > 1.04;
       imageViewer.classList.toggle('is-actual-size', zoomed);
       const terms = mediaTerms();
       viewerSize.textContent = zoomed ? 'Fit to screen' : 'Actual size';
@@ -729,7 +828,6 @@
     }
 
     function fitHelpMessage() {
-      const terms = mediaTerms();
       const browseHint = screenshotLinks.length > 1 ? ' Use Prev/Next, arrow keys, or swipe to switch views.' : '';
       return `Fitted to screen. Click, double-tap, or pinch to zoom into full-resolution details.${browseHint}`;
     }
@@ -738,37 +836,61 @@
       scale = 1;
       panX = 0;
       panY = 0;
+      isActualSizeMode = false;
       imageViewer.classList.remove('is-actual-size', 'is-dragging');
       applyTransform(animate);
     }
 
-    function zoomToPoint(targetScale, clientX, clientY, animate = true) {
-      const base = getBaseImageRect();
-      const vpRect = viewerViewport.getBoundingClientRect();
+    function resolveTargetScale(targetScale) {
       const actualScale = getActualScale();
-      const numericScale = targetScale === 'actual' ? actualScale : Number(targetScale);
-      const clampedScale = Number.isFinite(numericScale)
+      if (targetScale === 'actual') return actualScale;
+      if (targetScale === 'double-tap') return Math.min(2.5, actualScale);
+      const numericScale = Number(targetScale);
+      return Number.isFinite(numericScale)
         ? Math.max(1, Math.min(actualScale, numericScale))
         : actualScale;
-      if (clampedScale <= 1.03) {
-        fitImage(animate);
+    }
+
+    function zoomToPoint(targetScale, clientX, clientY, animate = true) {
+      let base = getBaseImageRect();
+      let vpRect = viewerViewport.getBoundingClientRect();
+      let actualScale = getActualScale();
+      const clampedScale = resolveTargetScale(targetScale);
+      if (clampedScale <= ZOOM_EPS) {
         viewerHelp.textContent = fitHelpMessage();
+        fitImage(animate);
         return;
       }
-      if (typeof clientX === 'number' && typeof clientY === 'number' && base.w > 0) {
+      const prevScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+      isActualSizeMode = targetScale === 'actual' || Math.abs(clampedScale - actualScale) <= 0.005;
+      const terms = mediaTerms();
+      const provisionalPct = Math.round((isActualSizeMode ? actualScale : clampedScale) * 100);
+      viewerHelp.textContent = `Zoomed (${provisionalPct}%). Drag to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
+
+      base = getBaseImageRect();
+      vpRect = viewerViewport.getBoundingClientRect();
+      actualScale = getActualScale();
+      const nextScale = isActualSizeMode
+        ? actualScale
+        : Math.max(1, Math.min(actualScale, clampedScale));
+      if (nextScale <= ZOOM_EPS) {
+        viewerHelp.textContent = fitHelpMessage();
+        fitImage(animate);
+        return;
+      }
+      if (Number.isFinite(clientX) && Number.isFinite(clientY) && base.w > 0 && vpRect.width > 0 && vpRect.height > 0) {
         const cx = vpRect.left + vpRect.width / 2;
         const cy = vpRect.top + vpRect.height / 2;
-        const pointX = (clientX - cx - panX) / scale;
-        const pointY = (clientY - cy - panY) / scale;
-        scale = clampedScale;
+        const pointX = (clientX - cx - panX) / prevScale;
+        const pointY = (clientY - cy - panY) / prevScale;
+        scale = nextScale;
         panX = (clientX - cx) - pointX * scale;
         panY = (clientY - cy) - pointY * scale;
       } else {
-        scale = clampedScale;
+        scale = nextScale;
       }
-      applyTransform(animate);
-      const terms = mediaTerms();
       viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
+      applyTransform(animate);
     }
 
     function ensureFullResForZoom(targetScale, clientX, clientY) {
@@ -778,16 +900,17 @@
         viewerSize.disabled = true;
         viewerViewport.setAttribute('aria-busy', 'true');
         viewerHelp.textContent = `Loading full-resolution ${terms.noun}…`;
-        viewerImage.src = currentFullSrc;
+        setViewerImageSrc(currentFullSrc);
         if (viewerImage.complete && viewerImage.naturalWidth) showLoadedImage();
       } else {
-        const finalScale = targetScale === 'actual' ? getActualScale() : targetScale;
-        zoomToPoint(finalScale, clientX, clientY, true);
+        zoomToPoint(targetScale, clientX, clientY, true);
       }
     }
 
     function showLoadedImage() {
       if (!imageViewer.open || !viewerImage.naturalWidth) return;
+      if (handledToken === loadToken) return;
+      handledToken = loadToken;
       viewerImage.hidden = false;
       viewerImage.classList.remove('is-swapping');
       viewerSize.disabled = false;
@@ -795,12 +918,14 @@
       if (pendingZoomRequest) {
         const req = pendingZoomRequest;
         pendingZoomRequest = null;
-        const finalScale = req.targetScale === 'actual' ? getActualScale() : req.targetScale;
-        zoomToPoint(finalScale, req.clientX, req.clientY, true);
+        zoomToPoint(req.targetScale, req.clientX, req.clientY, true);
         return;
       }
+      if (isActualSizeMode) {
+        scale = getActualScale();
+      }
       applyTransform(false);
-      if (scale > 1.04) {
+      if (scale > ZOOM_EPS) {
         const terms = mediaTerms();
         viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag or two-finger scroll to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
       } else {
@@ -831,7 +956,7 @@
       viewerViewport.setAttribute('aria-busy', 'true');
       viewerHelp.textContent = `Loading ${terms.noun}…`;
       viewerImage.alt = link.dataset.alt || link.querySelector('img')?.alt || link.dataset.title || '';
-      viewerImage.src = previewSrc;
+      setViewerImageSrc(previewSrc);
       if (!viewerViewport.contains(viewerImage)) viewerViewport.replaceChildren(viewerImage);
       viewerTitle.textContent = link.dataset.title || 'Application screenshot';
       const figure = link.closest('figure');
@@ -859,7 +984,7 @@
     });
 
     viewerSize.addEventListener('click', () => {
-      if (scale > 1.04) {
+      if (scale > ZOOM_EPS) {
         pendingZoomRequest = null;
         fitImage(true);
         viewerHelp.textContent = fitHelpMessage();
@@ -911,7 +1036,9 @@
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       if (viewerImage.hidden) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, type: event.pointerType });
-      viewerViewport.setPointerCapture?.(event.pointerId);
+      try {
+        viewerViewport.setPointerCapture?.(event.pointerId);
+      } catch (_) {}
 
       if (pointers.size === 2) {
         gestureMode = 'pinch';
@@ -931,7 +1058,7 @@
         startPointerY = event.clientY;
         startPanX = panX;
         startPanY = panY;
-        if (scale > 1.04) {
+        if (scale > ZOOM_EPS) {
           gestureMode = 'pan';
           imageViewer.classList.add('is-dragging');
         } else if (event.pointerType !== 'mouse' && screenshotLinks.length > 1) {
@@ -948,18 +1075,20 @@
 
       if (gestureMode === 'pinch' && pointers.size === 2) {
         const m = getPinchMetrics();
-        const nextScale = Math.max(1, Math.min(getActualScale(), pinchStartScale * (m.dist / pinchStartDist)));
+        const actualMax = getActualScale();
+        const nextScale = Math.max(1, Math.min(actualMax, pinchStartScale * (m.dist / pinchStartDist)));
         const vpRect = viewerViewport.getBoundingClientRect();
         const cx = vpRect.left + vpRect.width / 2;
         const cy = vpRect.top + vpRect.height / 2;
         const ptX = (pinchStartMidX - cx - pinchStartPanX) / pinchStartScale;
         const ptY = (pinchStartMidY - cy - pinchStartPanY) / pinchStartScale;
         scale = nextScale;
+        isActualSizeMode = Math.abs(scale - actualMax) <= 0.005;
         panX = (m.midX - cx) - ptX * scale;
         panY = (m.midY - cy) - ptY * scale;
         applyTransform(false);
-        if (scale > 1.25 && currentFullSrc && viewerImage.src !== currentFullSrc) {
-          viewerImage.src = currentFullSrc;
+        if (scale > 1.05 && currentFullSrc && viewerImage.src !== currentFullSrc) {
+          setViewerImageSrc(currentFullSrc);
         }
       } else if (gestureMode === 'pan' && pointers.size === 1) {
         const dx = event.clientX - startPointerX;
@@ -988,14 +1117,16 @@
       if (!pointers.has(event.pointerId)) return;
       const info = pointers.get(event.pointerId);
       pointers.delete(event.pointerId);
-      if (viewerViewport.hasPointerCapture?.(event.pointerId)) {
-        viewerViewport.releasePointerCapture(event.pointerId);
-      }
+      try {
+        if (viewerViewport.hasPointerCapture?.(event.pointerId)) {
+          viewerViewport.releasePointerCapture(event.pointerId);
+        }
+      } catch (_) {}
 
       if (gestureMode === 'pinch') {
         if (pointers.size === 0) {
           gestureMode = 'none';
-          if (scale <= 1.04) fitImage(true);
+          if (scale <= ZOOM_EPS) fitImage(true);
         }
         return;
       }
@@ -1020,7 +1151,7 @@
       // Tap / Click zoom handling (click on desktop, double-tap on touch)
       if (!dragMoved && !viewerSize.disabled && !viewerImage.hidden && event.type === 'pointerup') {
         if (info.type === 'mouse') {
-          if (scale > 1.04) {
+          if (scale > ZOOM_EPS) {
             fitImage(true);
             viewerHelp.textContent = fitHelpMessage();
           } else {
@@ -1030,11 +1161,11 @@
           const now = performance.now();
           if (now - lastTapTime < 320 && Math.hypot(event.clientX - lastTapX, event.clientY - lastTapY) < 42) {
             lastTapTime = 0;
-            if (scale > 1.04) {
+            if (scale > ZOOM_EPS) {
               fitImage(true);
               viewerHelp.textContent = fitHelpMessage();
             } else {
-              ensureFullResForZoom(Math.min(2.4, getActualScale()), event.clientX, event.clientY);
+              ensureFullResForZoom('double-tap', event.clientX, event.clientY);
             }
           } else {
             lastTapTime = now;
@@ -1057,13 +1188,13 @@
         const dy = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
         const factor = Math.exp(-dy * 0.011);
         const nextScale = Math.max(1, Math.min(actualMax, scale * factor));
-        if (nextScale > 1.18 && currentFullSrc && viewerImage.src !== currentFullSrc) {
-          viewerImage.src = currentFullSrc;
+        if (nextScale > 1.05 && currentFullSrc && viewerImage.src !== currentFullSrc) {
+          setViewerImageSrc(currentFullSrc);
         }
         zoomToPoint(nextScale, event.clientX, event.clientY, false);
         return;
       }
-      if (scale > 1.04) {
+      if (scale > ZOOM_EPS) {
         event.preventDefault();
         const dx = event.deltaMode === 1 ? event.deltaX * 16 : event.deltaX;
         const dy = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
@@ -1152,7 +1283,7 @@
         && thumbRect.bottom > 0 && thumbRect.top < window.innerHeight;
       const imgRect = viewerImage.getBoundingClientRect();
 
-      if (thumbInView && imgRect.width > 10 && imgRect.height > 10 && scale <= 1.04) {
+      if (thumbInView && imgRect.width > 10 && imgRect.height > 10 && scale <= ZOOM_EPS) {
         clearGhost();
         const ghost = document.createElement('img');
         ghost.className = 'viewer-flip-ghost';
@@ -1212,7 +1343,7 @@
     });
 
     imageViewer.addEventListener('keydown', event => {
-      if (scale <= 1.04 && screenshotLinks.length > 1 && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      if (scale <= ZOOM_EPS && screenshotLinks.length > 1 && !event.altKey && !event.ctrlKey && !event.metaKey) {
         if (event.key === 'ArrowLeft') {
           event.preventDefault();
           switchScreenshot(-1);
@@ -1239,9 +1370,50 @@
       }
     });
 
-    window.addEventListener('resize', () => {
-      if (imageViewer.open && scale > 1.04) applyTransform(false);
-    }, { passive: true });
+    function syncViewerOnResize() {
+      if (!imageViewer.open || viewerImage.hidden || !viewerImage.naturalWidth) return;
+      if (isActualSizeMode) {
+        const nextActual = getActualScale();
+        if (nextActual <= ZOOM_EPS) {
+          fitImage(false);
+          viewerHelp.textContent = fitHelpMessage();
+          return;
+        }
+        scale = nextActual;
+        applyTransform(false);
+        const terms = mediaTerms();
+        viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
+        return;
+      }
+      if (scale > ZOOM_EPS) {
+        const prevRenderedW = lastBaseW > 0 ? lastBaseW * scale : 0;
+        const newBase = getBaseImageRect();
+        const nextActual = getActualScale();
+        if (newBase.w > 0 && prevRenderedW > 0) {
+          const nextScale = Math.max(1, Math.min(nextActual, prevRenderedW / newBase.w));
+          if (nextScale <= ZOOM_EPS) {
+            fitImage(false);
+            viewerHelp.textContent = fitHelpMessage();
+            return;
+          }
+          const ratio = (newBase.w * nextScale) / prevRenderedW;
+          panX *= ratio;
+          panY *= ratio;
+          scale = nextScale;
+          isActualSizeMode = Math.abs(scale - nextActual) <= 0.005;
+        }
+        applyTransform(false);
+        const terms = mediaTerms();
+        viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
+        return;
+      }
+      const base = getBaseImageRect();
+      if (base.w > 0) lastBaseW = base.w;
+    }
+
+    window.addEventListener('resize', syncViewerOnResize, { passive: true });
+    window.visualViewport?.addEventListener('resize', syncViewerOnResize, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(syncViewerOnResize).observe(viewerViewport);
 
     imageViewer.addEventListener('close', () => {
       clearTimeout(closingTimer);
@@ -1517,25 +1689,32 @@
   // motion or with motion paused, every target stays in its final static state.
   const firstViewGroups = [
     { selector: '.section-heading h2, .contact-section h2', stagger: 0 },
-    { selector: '.manuscript-item', stagger: 90, group: '.manuscript-list' },
-    { selector: '.background-group .education-entry', stagger: 80, group: '.background-group' },
+    { selector: '.manuscript-item', stagger: 70, group: '.manuscript-list' },
+    { selector: '.background-group .education-entry', stagger: 70, group: '.background-group' },
   ];
   const firstViewTargets = [];
+  const firstViewStagger = new Map();
   for (const { selector, stagger, group } of firstViewGroups) {
     for (const el of document.querySelectorAll(selector)) {
-      const siblings = group ? [...el.closest(group).querySelectorAll(selector)] : [el];
-      el.style.setProperty('--fv-delay', `${siblings.indexOf(el) * stagger}ms`);
+      firstViewStagger.set(el, { stagger, group: group ? el.closest(group) : el });
       firstViewTargets.push(el);
     }
   }
   if ('IntersectionObserver' in window && firstViewTargets.length && !isAmbientDisabled()) {
     const firstViewObserver = new IntersectionObserver(entries => {
+      // Stagger only the items that arrive together, so an item reached on its own
+      // never waits behind siblings that were shown earlier.
+      const batchCount = new Map();
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
+        const { stagger, group } = firstViewStagger.get(entry.target);
+        const n = batchCount.get(group) || 0;
+        batchCount.set(group, n + 1);
+        entry.target.style.setProperty('--fv-delay', `${n * stagger}ms`);
         entry.target.dataset.firstView = 'done';
         firstViewObserver.unobserve(entry.target);
       }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.15 });
+    }, { rootMargin: '0px 0px -4% 0px', threshold: 0.1 });
     for (const el of firstViewTargets) {
       el.dataset.firstView = 'pending';
       firstViewObserver.observe(el);
@@ -1609,20 +1788,100 @@
 
   // ==================== COPY EMAIL BUTTON ====================
   const copyStatus = document.querySelector('.copy-status');
+  const emailAddressLink = document.querySelector('.email-link');
+
+  function selectEmailAddress(targetEl) {
+    if (!targetEl || typeof window.getSelection !== 'function' || typeof document.createRange !== 'function') {
+      return false;
+    }
+    try {
+      const selection = window.getSelection();
+      if (!selection) return false;
+      const range = document.createRange();
+      range.selectNodeContents(targetEl);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      return selection.toString().trim().length > 0;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  let statusRepeatParity = false;
+  function announceCopyStatus(message, isError) {
+    if (!copyStatus) return;
+    statusRepeatParity = !statusRepeatParity;
+    copyStatus.classList.toggle('is-error', isError);
+    if (isError) {
+      copyStatus.classList.remove('is-alerting');
+      void copyStatus.offsetWidth;
+      copyStatus.classList.add('is-alerting');
+    } else {
+      copyStatus.classList.remove('is-alerting');
+    }
+    copyStatus.textContent = statusRepeatParity ? message : `${message}\u00A0`;
+  }
+
   for (const button of document.querySelectorAll('[data-copy-email]')) {
+    let slipTimer = 0;
+    let clickSeq = 0;
+
+    function clearSuccessSlip() {
+      clearTimeout(slipTimer);
+      slipTimer = 0;
+      button.querySelector('.copy-slip')?.remove();
+    }
+
+    function handleCopySuccess(address) {
+      clearSuccessSlip();
+      button.dataset.copyState = 'copied';
+      announceCopyStatus(`Email address copied: ${address}`, false);
+      const slip = document.createElement('span');
+      slip.className = 'copy-slip';
+      slip.setAttribute('aria-hidden', 'true');
+      slip.textContent = 'Copied';
+      button.append(slip);
+      slipTimer = setTimeout(() => {
+        slip.remove();
+        if (button.dataset.copyState === 'copied') delete button.dataset.copyState;
+      }, 1900);
+    }
+
+    function handleCopyFailure(address) {
+      clearSuccessSlip();
+      button.dataset.copyState = 'failed';
+      const rowEmail = button.closest('.contact-email-row')?.querySelector('.email-link') || emailAddressLink;
+      const selected = selectEmailAddress(rowEmail);
+      const guidance = selected
+        ? 'Couldn\u2019t copy automatically. The email address above is selected\u2014press Ctrl+C (\u2318C on Mac) or long-press to copy it manually.'
+        : `Couldn\u2019t copy automatically. Please select and copy ${address} manually.`;
+      announceCopyStatus(guidance, true);
+    }
+
     button.addEventListener('click', () => {
       const address = button.dataset.copyEmail;
-      if (!address || !navigator.clipboard) return;
-      navigator.clipboard.writeText(address).then(() => {
-        if (copyStatus) copyStatus.textContent = `Email address copied: ${address}`;
-        button.querySelector('.copy-slip')?.remove();
-        const slip = document.createElement('span');
-        slip.className = 'copy-slip';
-        slip.setAttribute('aria-hidden', 'true');
-        slip.textContent = 'Copied';
-        button.append(slip);
-        setTimeout(() => slip.remove(), 1900);
-      }, () => {});
+      if (!address) return;
+      const seq = ++clickSeq;
+      const clipboard = navigator.clipboard;
+      if (!clipboard || typeof clipboard.writeText !== 'function') {
+        handleCopyFailure(address);
+        return;
+      }
+      let writePromise;
+      try {
+        writePromise = Promise.resolve(clipboard.writeText(address));
+      } catch (_) {
+        handleCopyFailure(address);
+        return;
+      }
+      writePromise.then(
+        () => {
+          if (seq === clickSeq) handleCopySuccess(address);
+        },
+        () => {
+          if (seq === clickSeq) handleCopyFailure(address);
+        }
+      );
     });
   }
 
@@ -1645,6 +1904,8 @@
       realign();
       requestAnimationFrame(() => {
         realign();
+        refreshScrollThresholds();
+        updateLocation();
         document.documentElement.classList.remove('initial-jump');
       });
     };
@@ -1657,7 +1918,6 @@
 
   // "Email" in the sidebar brings the reader to the visible address with its mail and copy options,
   // which also works on computers that have no mail app set up.
-  const emailAddressLink = document.querySelector('.email-link');
   for (const jump of document.querySelectorAll('[data-email-jump]')) {
     jump.addEventListener('click', () => {
       if (!emailAddressLink) return;

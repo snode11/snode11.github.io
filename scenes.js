@@ -9,6 +9,33 @@
     subscribe: () => () => {},
   };
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  // "Pause motion" stops what moves on its own. Something the reader asks for with a button
+  // (a gust, a replay, a new route) still plays, unless the system asks for reduced motion.
+  const canAnimate = userAsked => (userAsked
+    ? !motion.isReduced() && !document.hidden
+    : !motion.isPaused());
+
+  // ==================== READABLE STEP LINE ====================
+  // The labels drawn inside an illustration end up 5-8px tall at the size the page shows it.
+  // This line under the picture says in plain text what the current step shows. Every line is
+  // stacked in one grid cell, so the caption keeps the height of the longest and never jumps.
+  function makeStepLine(figure, lines) {
+    const caption = figure.querySelector('.diorama-caption');
+    if (!caption) return () => {};
+    const line = document.createElement('p');
+    line.className = 'scene-step';
+    const spans = new Map();
+    for (const [key, text] of Object.entries(lines)) {
+      const span = document.createElement('span');
+      span.textContent = text;
+      spans.set(key, span);
+      line.append(span);
+    }
+    caption.prepend(line);
+    return key => {
+      for (const [k, span] of spans) span.classList.toggle('is-current', k === key);
+    };
+  }
 
   // ==================== SHARED FLAT PAPER SHADOWS ====================
   // Blurred SVG drop-shadow filters are re-rasterized whenever anything inside or over them
@@ -154,11 +181,12 @@
 
     // Gusts enter from the left and travel across the scene as a wind front.
     const FRONT_SPEED = 1300; // viewBox units per second
-    const IDLE_FRAME_MS = 32; // ~30 fps while nobody is interacting
+    const IDLE_FRAME_MS = 40; // ~24 fps while nobody is interacting
     let gusts = [];
 
     let inView = false;
     let rafId = 0;
+    let idleTimer = 0;
     let lastTime = 0;
     let elapsed = 0;
     let hoverTarget = 0;
@@ -189,14 +217,11 @@
 
     function step(now) {
       rafId = 0;
-      if (!inView || motion.isPaused()) return;
-      const idle = hoverTarget === 0 && hoverLevel < 0.005 && gusts.length === 0
-        && Math.abs(smoothPx) < 0.002 && Math.abs(smoothPy) < 0.002;
-      if (idle && lastTime && now - lastTime < IDLE_FRAME_MS) {
-        rafId = requestAnimationFrame(step);
+      if (!inView || !canAnimate(gusts.length > 0)) {
+        if (gusts.length) stopLoop();
         return;
       }
-      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+      const dt = lastTime ? Math.min(0.1, (now - lastTime) / 1000) : 0.016;
       lastTime = now;
       elapsed += dt;
 
@@ -247,17 +272,33 @@
         }
       }
 
-      rafId = requestAnimationFrame(step);
+      // While nobody is interacting, wait between frames with a timer instead of skipping
+      // animation frames: every requested frame makes the browser restyle the whole page.
+      const idle = hoverTarget === 0 && hoverLevel < 0.005 && gusts.length === 0
+        && Math.abs(smoothPx) < 0.002 && Math.abs(smoothPy) < 0.002;
+      if (idle) idleTimer = setTimeout(() => { idleTimer = 0; rafId = requestAnimationFrame(step); }, IDLE_FRAME_MS);
+      else rafId = requestAnimationFrame(step);
     }
 
     function ensureRunning() {
-      if (inView && !motion.isPaused() && !rafId) {
+      if (idleTimer) {
+        // Leave the slow idle cadence at once when someone hovers or asks for a gust.
+        clearTimeout(idleTimer);
+        idleTimer = 0;
+        rafId = requestAnimationFrame(step);
+        return;
+      }
+      if (inView && canAnimate(gusts.length > 0) && !rafId) {
         lastTime = 0;
         rafId = requestAnimationFrame(step);
       }
     }
 
     function stopLoop() {
+      if (idleTimer) {
+        clearTimeout(idleTimer);
+        idleTimer = 0;
+      }
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = 0;
@@ -337,8 +378,19 @@
       replaced: 'Retention-aware local rank replacement: damping the mislabeled ship outlier while retaining the hard plane example and a clean mid-rank sample.',
     };
     const CYCLE_ORDER = ['all', 'selected', 'replaced'];
+    const showStep = makeStepLine(figure, {
+      all: 'Step 1 of 3 · Six training samples, before any selection.',
+      selected: 'Step 2 of 3 · Plain top-q keeps the two highest-loss samples: a hard plane and a ship mislabeled “Plane”.',
+      replaced: 'Step 3 of 3 · Local replacement keeps the hard plane and swaps the mislabeled ship for a clean mid-rank sample.',
+    });
 
-    let autoPlayed = false;
+    // The first view walks through the method once: all samples, what plain Top-q keeps,
+    // then the local replacement. Each step stays up long enough to read the change.
+    const AUTO_STEPS = [
+      { state: 'selected', at: 900 },
+      { state: 'replaced', at: 3900 },
+    ];
+    let userTookOver = false;
     let autoTimers = [];
 
     function clearAutoTimers() {
@@ -349,6 +401,7 @@
     function setState(nextState, announce = true) {
       const validState = STATE_MESSAGES[nextState] ? nextState : 'all';
       figure.dataset.state = validState;
+      showStep(validState);
       for (const btn of actionBtns) {
         btn.setAttribute('aria-pressed', String(btn.dataset.orderdpAction === validState));
       }
@@ -360,7 +413,7 @@
     for (const btn of actionBtns) {
       btn.addEventListener('click', () => {
         clearAutoTimers();
-        autoPlayed = true;
+        userTookOver = true;
         setState(btn.dataset.orderdpAction, true);
       });
     }
@@ -368,7 +421,7 @@
     stage?.addEventListener('click', event => {
       const card = event.target.closest?.('.sample-card');
       clearAutoTimers();
-      autoPlayed = true;
+      userTookOver = true;
       if (card) {
         // Clicking the mislabeled outlier or replacement card jumps directly to the illustrative contrast
         const id = card.dataset.card;
@@ -386,20 +439,33 @@
       setState(nextState, true);
     });
 
+    function playAutoSteps() {
+      clearAutoTimers();
+      if (motion.isAmbientDisabled()) {
+        // Without motion, show the step that explains the method instead of the plain grid.
+        setState('replaced', false);
+        return;
+      }
+      // Coming back part-way, the next step follows after a short pause.
+      const from = Math.max(0, CYCLE_ORDER.indexOf(figure.dataset.state || 'all'));
+      const remaining = AUTO_STEPS.slice(from);
+      const shift = from > 0 && remaining.length ? remaining[0].at - 1800 : 0;
+      for (const step of remaining) {
+        autoTimers.push(setTimeout(() => {
+          if (canAnimate(false)) setState(step.state, false);
+        }, step.at - shift));
+      }
+    }
+
+    setState(motion.isAmbientDisabled() ? 'replaced' : (figure.dataset.state || 'all'), false);
+
     if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver(entries => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            if (!autoPlayed && !motion.isAmbientDisabled()) {
-              autoPlayed = true;
-              autoTimers.push(setTimeout(() => {
-                if (!motion.isPaused()) setState('selected', false);
-              }, 850));
-              autoTimers.push(setTimeout(() => {
-                if (!motion.isPaused()) setState('replaced', false);
-              }, 2450));
-            }
+            if (!userTookOver && figure.dataset.state !== 'replaced') playAutoSteps();
           } else {
+            // Scrolled away part-way: pick the walk-through up again next time it is in view.
             clearAutoTimers();
           }
         }
@@ -425,6 +491,12 @@
     const statusEl = figure.querySelector('.scene-status');
 
     const cropNames = ['Tip venation', 'Midrib and veins', 'Serrated margin'];
+    const showStep = makeStepLine(figure, {
+      none: 'Full image → local crops → transfer to a single-image student.',
+      0: 'Crop 1 of 3 · Tip venation, transferred to the single-image student.',
+      1: 'Crop 2 of 3 · Midrib and veins, transferred to the single-image student.',
+      2: 'Crop 3 of 3 · Serrated margin, transferred to the single-image student.',
+    });
     let demoTimers = [];
     let autoPlayed = false;
     let pinnedFocus = null;
@@ -436,6 +508,7 @@
 
     function setFocus(focusVal, announce = false) {
       figure.dataset.focus = focusVal;
+      showStep(focusVal);
       for (const btn of cropBtns) {
         btn.setAttribute('aria-pressed', String(btn.dataset.leafCrop === focusVal));
       }
@@ -449,10 +522,10 @@
       }
     }
 
-    function playDemoSequence(announce = false) {
+    function playDemoSequence(announce = false, userAsked = false) {
       clearDemoTimers();
       pinnedFocus = null;
-      if (motion.isReduced()) {
+      if (!canAnimate(userAsked)) {
         setFocus('1', announce);
         return;
       }
@@ -465,7 +538,7 @@
       ];
       for (const s of steps) {
         demoTimers.push(setTimeout(() => {
-          if (!motion.isPaused() && pinnedFocus === null) {
+          if (canAnimate(userAsked) && pinnedFocus === null) {
             setFocus(s.val, false);
           }
         }, s.delay));
@@ -533,12 +606,10 @@
 
     replayBtn?.addEventListener('click', () => {
       autoPlayed = true;
-      playDemoSequence(true);
+      playDemoSequence(true, true);
     });
 
-    if (motion.isReduced()) {
-      setFocus('1', false);
-    }
+    setFocus(motion.isAmbientDisabled() ? '1' : (figure.dataset.focus || 'none'), false);
 
     if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver(entries => {
@@ -551,8 +622,10 @@
               autoPlayed = true;
               setFocus('1', false);
             }
-          } else {
+          } else if (demoTimers.length) {
+            // Left part-way through the sequence: rest on the midrib crop, never on a bare leaf.
             clearDemoTimers();
+            if (pinnedFocus === null) setFocus('1', false);
           }
         }
       }, { threshold: 0.4 });
@@ -650,14 +723,14 @@
       syncDestinationUI(destKey, false);
     }
 
-    function playRoute(destKey, announce = false) {
+    function playRoute(destKey, announce = false, userAsked = announce) {
       cancelRouteAnim();
       const route = ROUTES[destKey] || ROUTES.study;
       currentDest = destKey;
       routePath.setAttribute('d', route.d);
       routeShadow.setAttribute('d', route.d);
 
-      if (motion.isReduced() || motion.isPaused()) {
+      if (!canAnimate(userAsked)) {
         setInstantRoute(destKey);
         if (announce && statusEl) statusEl.textContent = `Showing indoor route from Lobby to ${route.label}.`;
         return;
@@ -683,7 +756,7 @@
 
       function tick(now) {
         animRaf = 0;
-        if (motion.isPaused()) {
+        if (!canAnimate(userAsked)) {
           setInstantRoute(destKey);
           return;
         }
