@@ -88,6 +88,17 @@
     projectIndex.classList.add('has-slider');
   }
 
+  // Publish the pinned index's rendered height so the sticky project illustrations sit below it
+  // even when the links wrap to a second line (narrow desktop, split screen, text zoom).
+  if (projectIndex && projectsSection) {
+    const syncProjectIndexHeight = () => {
+      projectsSection.style.setProperty('--project-index-h', `${Math.ceil(projectIndex.getBoundingClientRect().height)}px`);
+    };
+    syncProjectIndexHeight();
+    if ('ResizeObserver' in window) new ResizeObserver(syncProjectIndexHeight).observe(projectIndex);
+    else window.addEventListener('resize', syncProjectIndexHeight, { passive: true });
+  }
+
   function syncProjectIndexSlider(activeLink) {
     if (!projectIndexSlider) return;
     if (!activeLink || narrowScreen.matches) {
@@ -195,7 +206,11 @@
     let activeProjectId = '';
     if (projectsSection) {
       const projRect = projectsSection.getBoundingClientRect();
-      const inProjects = projRect.top <= 160 && projRect.bottom > 160;
+      // On desktop the active tape stays until the pinned index itself has scrolled out.
+      const trackEdge = projectIndex && !narrowScreen.matches
+        ? Math.max(0, projectIndex.getBoundingClientRect().bottom)
+        : 160;
+      const inProjects = projRect.top <= 160 && projRect.bottom > trackEdge;
       if (inProjects && projectTargets.length > 0) {
         activeProjectId = projectTargets[0].id;
         for (const target of projectTargets) {
@@ -203,7 +218,9 @@
         }
       }
       if (projectIndex && !narrowScreen.matches) {
-        const stuck = projectIndex.getBoundingClientRect().top <= 34 && projRect.bottom > 140;
+        // Keep the paper backing for as long as the bar is pinned; the sticky container
+        // pushes it out together with its background at the end of Selected work.
+        const stuck = projectIndex.getBoundingClientRect().top <= 34 && projRect.bottom > 0;
         projectIndex.classList.toggle('is-stuck', stuck);
       } else if (projectIndex) {
         projectIndex.classList.remove('is-stuck');
@@ -1488,6 +1505,43 @@
     motionListeners.add(paused => {
       if (paused) {
         for (const bar of metricBars) bar.dataset.metricReady = 'done';
+      }
+    });
+  }
+
+  // ==================== SECTION HEADINGS, MANUSCRIPT STAMPS & BACKGROUND SLIPS FIRST-VIEW ====================
+  // Each target plays its entrance once when it first scrolls into view. Without JavaScript, with reduced
+  // motion or with motion paused, every target stays in its final static state.
+  const firstViewGroups = [
+    { selector: '.section-heading h2, .contact-section h2', stagger: 0 },
+    { selector: '.manuscript-item', stagger: 90, group: '.manuscript-list' },
+    { selector: '.background-group .education-entry', stagger: 80, group: '.background-group' },
+  ];
+  const firstViewTargets = [];
+  for (const { selector, stagger, group } of firstViewGroups) {
+    for (const el of document.querySelectorAll(selector)) {
+      const siblings = group ? [...el.closest(group).querySelectorAll(selector)] : [el];
+      el.style.setProperty('--fv-delay', `${siblings.indexOf(el) * stagger}ms`);
+      firstViewTargets.push(el);
+    }
+  }
+  if ('IntersectionObserver' in window && firstViewTargets.length && !isAmbientDisabled()) {
+    const firstViewObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.dataset.firstView = 'done';
+        firstViewObserver.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.15 });
+    for (const el of firstViewTargets) {
+      el.dataset.firstView = 'pending';
+      firstViewObserver.observe(el);
+    }
+    motionListeners.add(() => {
+      if (!isAmbientDisabled()) return;
+      for (const el of firstViewTargets) {
+        el.dataset.firstView = 'done';
+        firstViewObserver.unobserve(el);
       }
     });
   }

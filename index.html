@@ -59,8 +59,8 @@
       document.documentElement.setAttribute('data-time-of-day', paperTimeOfDay(new Date()).tod);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=588e9bd0c3d0">
-  <script src="site.js?v=e0c82394f06b" defer></script>
+  <link rel="stylesheet" href="styles.css?v=a84a8adcbaad">
+  <script src="site.js?v=8b8562f7dde5" defer></script>
   <script src="scenes.js?v=e5fead6c362d" defer></script>
 </head>
 <body>
@@ -235,7 +235,7 @@
     <main id="main">
       <section class="about-section" id="about" aria-labelledby="about-heading">
         <h2 id="about-heading" class="intro-heading">Hi, I'm Eason.</h2>
-        <p class="intro">I study artificial intelligence at <strong><a class="inline-link" href="https://www.bnbu.edu.cn/en/" target="_blank" rel="noopener noreferrer">BNBU</a></strong>, with interests in computer vision, efficient machine learning, and reinforcement learning.</p>
+        <p class="intro">I study artificial intelligence at <strong><a class="inline-link" href="https://www.bnbu.edu.cn/en/" target="_blank" rel="noopener noreferrer">BNBU</a></strong>, with interests in computer vision, efficient machine learning, reinforcement learning, and scientific visualization.</p>
         <div class="current-note" aria-label="Current research directions">
           <span class="current-label">Currently</span>
           <ul class="current-list">
@@ -311,6 +311,7 @@
 
         <!-- ==================== WIND FARM ==================== -->
         <article class="project" id="wind-farm" aria-labelledby="wind-heading">
+          <div class="project-art-rail">
           <figure class="project-art" data-scene="wind">
             <div class="diorama-stage diorama-wind" role="img" aria-label="Interactive cut-paper concept illustration of three wind turbines rotating over layered green hills and pines with drifting clouds">
               <svg class="diorama-svg" viewBox="0 0 1120 700" width="1120" height="700" focusable="false">
@@ -422,6 +423,7 @@
               <span class="scene-status sr-only" role="status" aria-live="polite"></span>
             </figcaption>
           </figure>
+          </div>
 
           <header class="project-header">
             <h3 id="wind-heading">Wind Farm Visualization</h3>
@@ -568,6 +570,7 @@
 
         <!-- ==================== ORDERDP ==================== -->
         <article class="project" id="orderdp" aria-labelledby="orderdp-heading">
+          <div class="project-art-rail">
           <figure class="project-art" data-scene="orderdp" data-state="all">
             <div class="diorama-stage diorama-orderdp" role="img" aria-label="Interactive cut-paper concept illustration of dynamic data pruning: six sample cards with qualitative loss bars rearrange when selecting by loss to highlight both a cloud-occluded plane (hard example) and a boat mislabeled as a plane (mislabeled example)">
               <svg class="diorama-svg" viewBox="0 0 1120 700" width="1120" height="700" focusable="false">
@@ -746,6 +749,7 @@
               <span class="scene-status sr-only" role="status" aria-live="polite"></span>
             </figcaption>
           </figure>
+          </div>
 
           <header class="project-header">
             <h3 id="orderdp-heading">OrderDP</h3>
@@ -789,6 +793,7 @@
 
         <!-- ==================== LEAFLAB ==================== -->
         <article class="project" id="leaflab" aria-labelledby="leaf-heading">
+          <div class="project-art-rail">
           <figure class="project-art" data-scene="leaflab" data-focus="none">
             <div class="diorama-stage diorama-leaflab" role="img" aria-label="Interactive cut-paper concept illustration of a green leaf showing full image, local region crops, and information transfer">
               <svg class="diorama-svg" viewBox="0 0 1120 700" width="1120" height="700" focusable="false">
@@ -910,6 +915,7 @@
               <span class="scene-status sr-only" role="status" aria-live="polite"></span>
             </figcaption>
           </figure>
+          </div>
 
           <header class="project-header">
             <h3 id="leaf-heading">LeafLab</h3>
@@ -962,6 +968,7 @@
 
         <!-- ==================== WAYFINDER ==================== -->
         <article class="project project-last" id="wayfinder" aria-labelledby="wayfinder-heading">
+          <div class="project-art-rail">
           <figure class="project-art" data-scene="wayfinder" data-dest="study">
             <div class="diorama-stage diorama-wayfinder" role="img" aria-label="Interactive cut-paper indoor floor plan showing doorway-guided routes from a blue start pin to selectable room destinations">
               <svg class="diorama-svg" viewBox="0 0 1120 700" width="1120" height="700" focusable="false">
@@ -1143,6 +1150,7 @@
               <span class="scene-status sr-only" role="status" aria-live="polite"></span>
             </figcaption>
           </figure>
+          </div>
 
           <header class="project-header">
             <h3 id="wayfinder-heading">WayFinder</h3>
@@ -1212,7 +1220,7 @@
                 <li class="metric-row" data-metric-bar>
                   <div class="metric-head">
                     <span class="metric-label">Abstention calibration</span>
-                    <span class="metric-values"><strong>37/40 (92.5%)</strong> correct refusals · <strong>4/80 (5.0%)</strong> false</span>
+                    <span class="metric-values"><strong>37/40 (92.5%)</strong> correct refusals · <strong>4/80 (5.0%)</strong> false refusals</span>
                   </div>
                   <div class="metric-track" aria-hidden="true">
                     <span class="metric-fill" style="--from: 0.5; --to: 0.925"></span>

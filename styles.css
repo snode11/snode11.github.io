@@ -529,7 +529,16 @@ html[data-time-of-day="night"] .sky-tod-icon .tod-glyph-moon { display: inline; 
 }
 
 .profile-links { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; margin-top: 22px; }
-.profile-links a { color: #f7efdb; font-size: 14px; font-weight: 700; text-decoration: none; }
+.profile-links a {
+  position: relative;
+  z-index: 4;
+  color: #f7efdb;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  /* Board-green cut-out edge keeps the links legible where a front pine reaches them on shorter screens. */
+  text-shadow: 0 0 2px #1d4a39, 0 0 5px #1d4a39, 0 1px 7px #1d4a39;
+}
 .profile-links .ui-icon { filter: invert(92%) sepia(12%) saturate(302%); width: 13px; height: 13px; }
 .profile-links a:hover { color: var(--yellow); }
 
@@ -917,6 +926,25 @@ article.project { scroll-margin-top: 98px; }
   align-self: start;
   margin: 4px 0 0;
 }
+/* The rail is layout-transparent by default, so the illustration stays a direct grid item.
+   On desktop it becomes the illustration column (header + body rows only), and the
+   illustration follows the reader below the pinned project index without reaching the details. */
+.project-art-rail { display: contents; }
+@media screen and (min-width: 901px) and (min-height: 600px) {
+  .project-art-rail {
+    display: block;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    min-width: 0;
+  }
+  .project-art {
+    position: sticky;
+    /* index pin offset (4px) + its rendered height (published by site.js) + 20px gap */
+    top: calc(var(--frame) + 24px + var(--project-index-h, 50px));
+  }
+}
+@media print { .project-art-rail { display: none; } }
 .project-header {
   grid-column: 2;
   grid-row: 1;
@@ -1754,6 +1782,54 @@ body:has(.image-viewer[open]) { overflow: hidden; }
   .cartman-corner.is-waving { animation: cartmanCutoutWave 540ms steps(2, end); }
 }
 
+/* Section headings share the hero's yellow brush stroke at a shorter length. */
+.section-heading h2::after, .contact-section h2::after {
+  content: "";
+  display: block;
+  width: min(60%, 2.6em);
+  height: 6px;
+  margin-top: 8px;
+  background: var(--yellow) url("assets/noticeboard-paper.webp") center / 300px;
+  background-blend-mode: multiply;
+  border-radius: 50%;
+  transform: rotate(-1deg);
+  transform-origin: left center;
+}
+
+/* First-view entrances (site.js marks targets pending → done once they scroll into view). */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-motion="active"] :is(.section-heading h2, .contact-section h2)[data-first-view="pending"]::after { opacity: 0; transform: scaleX(0) rotate(-1deg); }
+  html[data-motion="active"] :is(.section-heading h2, .contact-section h2)[data-first-view="done"]::after {
+    animation: brushSwipe 520ms cubic-bezier(.16, 1, .3, 1) 120ms backwards;
+  }
+
+  html[data-motion="active"] .manuscript-item[data-first-view="pending"] { opacity: 0; }
+  html[data-motion="active"] .manuscript-item[data-first-view="done"] {
+    animation: fvRise 420ms var(--ease-paper) var(--fv-delay, 0ms) backwards;
+  }
+  html[data-motion="active"] .manuscript-item[data-first-view="done"] .manuscript-status {
+    animation: fvStamp 380ms cubic-bezier(.3, 1.45, .5, 1) calc(var(--fv-delay, 0ms) + 280ms) backwards;
+  }
+
+  html[data-motion="active"] .education-entry[data-first-view="pending"] { opacity: 0; }
+  html[data-motion="active"] .education-entry[data-first-view="done"] {
+    animation: fvSlip 440ms var(--ease-paper) var(--fv-delay, 0ms) backwards;
+  }
+}
+@keyframes fvRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fvStamp {
+  0% { opacity: 0; transform: scale(1.7) rotate(-9deg); }
+  60% { opacity: 1; transform: scale(0.94) rotate(1.5deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes fvSlip {
+  from { opacity: 0; transform: translateX(-12px) rotate(-0.8deg); }
+  to { opacity: 1; transform: none; }
+}
+
 @keyframes brushSwipe {
   from { opacity: 0; transform: scaleX(0) rotate(-1deg); }
   to { opacity: 1; transform: scaleX(1) rotate(-1deg); }
@@ -2333,11 +2409,12 @@ html[data-motion="paused"] .board-layer {
   .identity { padding-top: 0; }
   .profile h1 { color: black; }
   .profile-links { display: flex; margin-top: 10px; }
-  .profile-links a { color: black; }
+  .profile-links a { color: black; text-shadow: none; }
+  .profile-links .ui-icon { filter: none; }
   .role, .affiliation { font-size: 11pt; margin: 3px 0; }
   main { background: white; padding: 0; box-shadow: none; }
   .intro-heading { font-size: 30pt; }
-  .intro-heading::after { display: none; }
+  .intro-heading::after, .section-heading h2::after, .contact-section h2::after { display: none; }
   .current-note { background: #eee; transform: none; box-shadow: none; }
   .current-note::before { display: none; }
   .project { display: block; break-inside: auto; }
