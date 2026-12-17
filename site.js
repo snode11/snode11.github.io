@@ -212,9 +212,12 @@
         : 160;
       const inProjects = projRect.top <= 160 && projRect.bottom > trackEdge;
       if (inProjects && projectTargets.length > 0) {
+        // A project counts as current once its heading reaches ~40% of the viewport, so the tape
+        // switches when the next project actually fills the screen, not only when it reaches the bar.
+        const projectSpyLine = Math.max(185, Math.round(window.innerHeight * 0.4));
         activeProjectId = projectTargets[0].id;
         for (const target of projectTargets) {
-          if (target.getBoundingClientRect().top <= 185) activeProjectId = target.id;
+          if (target.getBoundingClientRect().top <= projectSpyLine) activeProjectId = target.id;
         }
       }
       if (projectIndex && !narrowScreen.matches) {
@@ -1620,6 +1623,59 @@
         button.append(slip);
         setTimeout(() => slip.remove(), 1900);
       }, () => {});
+    });
+  }
+
+  // ==================== DIRECT LINKS & SIDEBAR EMAIL ====================
+  // Opening the page at #section: the head script turned smooth scrolling off for the first jump.
+  // Late layout (fonts, images, scenes) can still move the target, so re-align it once after load,
+  // unless the reader has already scrolled somewhere else.
+  if (document.documentElement.classList.contains('initial-jump')) {
+    let readerScrolled = false;
+    const markScrolled = () => { readerScrolled = true; };
+    for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
+      window.addEventListener(type, markScrolled, { once: true, passive: true });
+    }
+    const realign = () => {
+      let target = null;
+      try { target = document.querySelector(decodeURIComponent(location.hash)); } catch (_) {}
+      if (target && !readerScrolled) target.scrollIntoView({ behavior: 'auto', block: 'start' });
+    };
+    const settle = () => {
+      realign();
+      requestAnimationFrame(() => {
+        realign();
+        document.documentElement.classList.remove('initial-jump');
+      });
+    };
+    const fontsReady = document.fonts?.ready ?? Promise.resolve();
+    const loaded = document.readyState === 'complete'
+      ? Promise.resolve()
+      : new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
+    Promise.all([fontsReady, loaded]).then(settle, settle);
+  }
+
+  // "Email" in the sidebar brings the reader to the visible address with its mail and copy options,
+  // which also works on computers that have no mail app set up.
+  const emailAddressLink = document.querySelector('.email-link');
+  for (const jump of document.querySelectorAll('[data-email-jump]')) {
+    jump.addEventListener('click', () => {
+      if (!emailAddressLink) return;
+      // After the fragment jump, so keyboard users continue from the address.
+      setTimeout(() => emailAddressLink.focus({ preventScroll: true }), 0);
+      // Highlight the address once the scroll has arrived, so the reader actually sees the cue.
+      let cued = false;
+      const cue = () => {
+        if (cued) return;
+        cued = true;
+        window.removeEventListener('scrollend', cue);
+        emailAddressLink.classList.remove('is-arriving');
+        void emailAddressLink.offsetWidth;
+        emailAddressLink.classList.add('is-arriving');
+        setTimeout(() => emailAddressLink.classList.remove('is-arriving'), 1700);
+      };
+      if ('onscrollend' in window) window.addEventListener('scrollend', cue, { once: true });
+      setTimeout(cue, 'onscrollend' in window ? 1600 : 700);
     });
   }
 

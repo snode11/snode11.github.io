@@ -2439,3 +2439,58 @@ html[data-motion="paused"] .board-layer {
   }
   .site-footer { min-height: 0; padding: 12px 0 0; }
 }
+
+/* ==================== INTERACTION & USABILITY FIXES ==================== */
+/* Opening the page at #section jumps straight there instead of animating down from the top. */
+html.initial-jump { scroll-behavior: auto; }
+
+/* Desktop sticky project index: cover the thin strip between the wooden frame and the pinned bar,
+   so body text and illustrations no longer peek out above it while scrolling. */
+.project-index.is-stuck::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: 100%;
+  height: 8px;
+  background: var(--paper) url("assets/noticeboard-paper.webp") top left / 520px;
+  pointer-events: none;
+}
+
+/* Small chips and stand-alone links get a comfortable touch target on phones and tablets
+   without changing how they look. Links inside sentences keep their size. */
+@media (pointer: coarse) {
+  .manuscript-jump,
+  .contact-socials a,
+  .site-footer a,
+  .profile-links a {
+    position: relative;
+  }
+  .manuscript-jump::before,
+  .contact-socials a::before,
+  .site-footer a::before,
+  .profile-links a::before {
+    content: "";
+    position: absolute;
+    inset: 50% -6px auto;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+}
+
+/* Arrival cue when "Email" in the sidebar brings the reader to the address. */
+.email-link.is-arriving {
+  animation: emailArrive 1.6s var(--ease-out, ease-out) 1;
+}
+@keyframes emailArrive {
+  0%, 30% { background: rgba(244, 207, 100, 0.55); box-shadow: 0 0 0 6px rgba(244, 207, 100, 0.55); }
+  100% { background: transparent; box-shadow: 0 0 0 6px rgba(244, 207, 100, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .email-link.is-arriving { animation: none; outline: 3px solid var(--yellow); outline-offset: 4px; }
+}
+
+@media print {
+  /* The skip link is fixed-position and otherwise repeats over text on every printed page. */
+  .skip-link { display: none !important; }
+}

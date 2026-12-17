@@ -59,8 +59,11 @@
       document.documentElement.setAttribute('data-time-of-day', paperTimeOfDay(new Date()).tod);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=79ba69b10025">
-  <script src="site.js?v=8b8562f7dde5" defer></script>
+  <script>if (location.hash.length > 1) document.documentElement.classList.add('initial-jump');</script>
+  <link rel="preload" href="assets/fonts/nunito-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=5e8b1a2b06be">
+  <script src="site.js?v=2e34324a43e2" defer></script>
   <script src="scenes.js?v=e5fead6c362d" defer></script>
 </head>
 <body>
@@ -160,30 +163,6 @@
         <div class="board-snow-layer" aria-hidden="true"></div>
       </div>
 
-      <!-- Subtle clickable snow-peak trigger for the snowflake easter egg -->
-      <button class="mountain-trigger" type="button" aria-label="Tap snowy peaks for a gentle paper snowfall" title="Tap snowy peaks for paper snowfall"></button>
-
-      <!-- Discreet cut-paper sky emblem to preview morning / day / sunset / night sidebar lighting -->
-      <button class="sky-tod-btn" type="button" aria-label="Preview sidebar time-of-day lighting" title="Preview morning, day, sunset &amp; night lighting">
-        <svg class="sky-tod-icon" viewBox="0 0 22 22" width="17" height="17" aria-hidden="true" focusable="false">
-          <g class="tod-glyph-sun">
-            <circle cx="11" cy="11" r="4.3" fill="currentColor" />
-            <path d="M11,2.4 V4.6 M11,17.4 V19.6 M2.4,11 H4.6 M17.4,11 H19.6 M4.9,4.9 L6.5,6.5 M15.5,15.5 L17.1,17.1 M17.1,4.9 L15.5,6.5 M6.5,15.5 L4.9,17.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-          </g>
-          <g class="tod-glyph-horizon">
-            <path d="M2.5,15.5 H19.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-            <path d="M6.2,15.5 A4.8,4.8 0 0 1 15.8,15.5 Z" fill="currentColor" />
-            <path d="M11,5.2 V7.6 M4.8,9.4 L6.6,11 M17.2,9.4 L15.4,11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-          </g>
-          <g class="tod-glyph-moon">
-            <path d="M14.8,14.9 A5.8,5.8 0 0 1 8.6,4.6 A6.2,6.2 0 1 0 17.2,13.6 A5.6,5.6 0 0 1 14.8,14.9 Z" fill="currentColor" />
-            <circle cx="16.2" cy="6.2" r="1.15" fill="currentColor" />
-          </g>
-        </svg>
-        <span class="sky-tod-toast" aria-hidden="true"></span>
-      </button>
-      <span class="sr-only sky-tod-status" role="status" aria-live="polite"></span>
-
       <div class="profile-inner">
         <div class="identity">
           <div class="identity-copy">
@@ -215,7 +194,7 @@
         <div class="profile-links" aria-label="Elsewhere">
           <a href="https://github.com/snode11" target="_blank" rel="noopener noreferrer">GitHub <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
           <a href="https://www.linkedin.com/in/yichen-wu-0a6ba028a/" target="_blank" rel="noopener noreferrer">LinkedIn <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
-          <a href="mailto:easonwoo2005@hotmail.com">Email</a>
+          <a class="profile-email-link" href="#contact" data-email-jump>Email</a>
           <button class="motion-toggle motion-toggle-mobile" type="button" aria-pressed="false" hidden>
             <span class="motion-toggle-dot" aria-hidden="true"></span>
             <span class="motion-toggle-label">Pause motion</span>
@@ -230,6 +209,31 @@
           </button>
         </div>
       </div>
+
+      <!-- Decorative controls come after the profile in tab order so keyboard users reach the name and navigation first -->
+      <!-- Subtle clickable snow-peak trigger for the snowflake easter egg -->
+      <button class="mountain-trigger" type="button" aria-label="Tap snowy peaks for a gentle paper snowfall" title="Tap snowy peaks for paper snowfall"></button>
+
+      <!-- Discreet cut-paper sky emblem to preview morning / day / sunset / night sidebar lighting -->
+      <button class="sky-tod-btn" type="button" aria-label="Preview sidebar time-of-day lighting" title="Preview morning, day, sunset &amp; night lighting">
+        <svg class="sky-tod-icon" viewBox="0 0 22 22" width="17" height="17" aria-hidden="true" focusable="false">
+          <g class="tod-glyph-sun">
+            <circle cx="11" cy="11" r="4.3" fill="currentColor" />
+            <path d="M11,2.4 V4.6 M11,17.4 V19.6 M2.4,11 H4.6 M17.4,11 H19.6 M4.9,4.9 L6.5,6.5 M15.5,15.5 L17.1,17.1 M17.1,4.9 L15.5,6.5 M6.5,15.5 L4.9,17.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </g>
+          <g class="tod-glyph-horizon">
+            <path d="M2.5,15.5 H19.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            <path d="M6.2,15.5 A4.8,4.8 0 0 1 15.8,15.5 Z" fill="currentColor" />
+            <path d="M11,5.2 V7.6 M4.8,9.4 L6.6,11 M17.2,9.4 L15.4,11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </g>
+          <g class="tod-glyph-moon">
+            <path d="M14.8,14.9 A5.8,5.8 0 0 1 8.6,4.6 A6.2,6.2 0 1 0 17.2,13.6 A5.6,5.6 0 0 1 14.8,14.9 Z" fill="currentColor" />
+            <circle cx="16.2" cy="6.2" r="1.15" fill="currentColor" />
+          </g>
+        </svg>
+        <span class="sky-tod-toast" aria-hidden="true"></span>
+      </button>
+      <span class="sr-only sky-tod-status" role="status" aria-live="polite"></span>
     </aside>
 
     <main id="main">
