@@ -1342,11 +1342,10 @@ article.project { scroll-margin-top: 98px; }
   color: #162e23;
 }
 .project-contribution > strong,
-.project-result > strong {
-  display: inline-block;
-  margin-right: 3px;
-  color: #163a2c;
-}
+.project-result > strong { color: #163a2c; }
+/* Only the lead-in label gets a little room; figures inside the sentence stay inline so punctuation hugs them. */
+.project-contribution > strong:first-child,
+.project-result > strong:first-child { margin-right: 3px; }
 .project-body > .result-context {
   font-size: 13.5px;
   line-height: 1.55;
@@ -1393,10 +1392,11 @@ article.project { scroll-margin-top: 98px; }
   margin: 0 -8px;
   border-radius: 2px;
   list-style: none;
-  border-top: 1px solid #cbc5b3;
+  /* Divider is inset by the 8px hover bleed so it lines up with the text column and the section rules. */
+  background: linear-gradient(#cbc5b3, #cbc5b3) 8px 0 / calc(100% - 16px) 1px no-repeat;
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
-.project-details summary:hover { background: #ebe4d285; color: var(--heading); }
+.project-details summary:hover { background-color: #ebe4d285; color: var(--heading); }
 .project-details summary::-webkit-details-marker { display: none; }
 .summary-label { min-width: 0; }
 .summary-end { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
@@ -1903,6 +1903,7 @@ body:has(.image-viewer[open]) { overflow: hidden; }
 .metric-label { font-weight: 700; color: var(--ink); }
 .metric-note { font-weight: 400; font-size: 12.5px; color: var(--muted); }
 .metric-values {
+  margin-left: auto;
   font-size: 13px;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -1950,6 +1951,11 @@ body:has(.image-viewer[open]) { overflow: hidden; }
 .background-group + .background-group { margin-top: 26px; }
 .experience-list { list-style: none; padding: 0; margin: 0; max-width: 72ch; }
 .experience-list .position { color: var(--muted); font-size: 14px; }
+/* CV-style rows on wider screens: role on the left, dates aligned on the right. */
+@media (min-width: 720px) {
+  .experience-list .position { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; max-width: none; }
+  .experience-list .position .meta-date { display: inline; margin: 0 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+}
 .education-entry { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 17px; margin-bottom: 22px; }
 .education-entry:last-child { margin-bottom: 0; }
 .education-marker { width: 7px; height: 7px; background: #b15d4b; margin-top: 10px; }
@@ -1998,6 +2004,8 @@ body:has(.image-viewer[open]) { overflow: hidden; }
 @media (max-width: 640px) { .copy-slip { left: 0; right: auto; top: calc(100% + 6px); } }
 .copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 .contact-socials { display: flex; gap: 20px; margin-top: 16px; font-size: 14px; }
+/* Flex links keep the underline under the words only, not under the space before the arrow icon. */
+.contact-socials a, .site-footer a { display: inline-flex; align-items: center; }
 
 .site-footer {
   position: relative;
@@ -2422,7 +2430,7 @@ html[data-motion="paused"] .board-layer {
   .project-body > .project-purpose { border-left-color: #666; }
   .tech-list li { background: none; border-color: var(--line); color: black; }
   .project-details { display: block; margin-top: 12px; }
-  .project-details summary { padding: 8px 0 2px; margin: 0; color: black; border-top: 1px solid var(--line); }
+  .project-details summary { padding: 8px 0 2px; margin: 0; color: black; background: none; border-top: 1px solid var(--line); }
   .details-content { margin-top: 8px; color: black; }
   .detail-group { break-inside: avoid; }
   .detail-group h4 { color: black; }

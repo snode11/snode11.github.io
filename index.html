@@ -59,7 +59,7 @@
       document.documentElement.setAttribute('data-time-of-day', paperTimeOfDay(new Date()).tod);
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=a84a8adcbaad">
+  <link rel="stylesheet" href="styles.css?v=79ba69b10025">
   <script src="site.js?v=8b8562f7dde5" defer></script>
   <script src="scenes.js?v=e5fead6c362d" defer></script>
 </head>
@@ -759,8 +759,9 @@
           </header>
 
           <div class="project-body">
-            <p class="project-purpose">When training time is fixed, which examples deserve another pass? The original OrderDP method (ICLR 2026) revisits the examples a model currently gets most wrong. That helps with rare classes the model has not learned yet, but it can also latch onto mislabeled examples. We study when this goes wrong and test a selection rule that damps extreme outliers while keeping more of the data in play, on image classifiers and on language-model fine-tuning.</p>
-            <p class="project-contribution"><strong>My contribution.</strong> I ran the experiments on our servers, including a 354-run image-classification study and language-model fine-tuning benchmarks, prepared the journal-extension manuscript draft from my advisor’s proposal, and revised the research plans and reports.</p>
+            <p class="project-purpose">When training time is fixed, which examples deserve another pass? Original OrderDP (ICLR 2026) prioritizes high-loss candidates, which can capture under-trained rare classes or amplify mislabeled outliers. We study where top-<em>q</em> selection breaks down and test retention-aware local rank replacement against hard truncation across vision benchmarks and language-model fine-tuning.</p>
+            <p class="project-contribution"><strong>My contribution.</strong> I ran the 354-run CIFAR-100 conference-protocol study, 280-checkpoint scaling checks and Qwen2.5-1.5B LoRA online-selection benchmarks on our servers, prepared the journal-extension manuscript draft from my advisor’s proposal, and revised the research plans and reports.</p>
+            <p class="project-result"><strong>How the study is set up.</strong> ResNet-18 runs share matched wall-clock time under the conference protocol, with 6 paired seeds. Each method is compared in two settings, CIFAR-100N human label noise and a clean long-tail split, on the 10,000-image official test set with 95% bootstrap intervals.</p>
             <p class="result-context">Results will be shared after publication.</p>
             <ul class="tech-list" aria-label="Technologies and methods">
               <li>PyTorch</li>
@@ -771,16 +772,8 @@
           </div>
 
           <details class="project-details">
-            <summary><span class="summary-label">Study setup, scaling checks and LLM online selection</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
+            <summary><span class="summary-label">Scaling checks, protocol and LLM online selection</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
             <div class="details-content">
-              <div class="detail-group">
-                <h4>Research question and experiments</h4>
-                <p>We study where top-<em>q</em> selection breaks down and test retention-aware local rank replacement against hard truncation across vision benchmarks and language-model fine-tuning. I ran the 354-run CIFAR-100 conference-protocol study, 280-checkpoint scaling checks and Qwen2.5-1.5B LoRA online-selection benchmarks.</p>
-              </div>
-              <div class="detail-group">
-                <h4>How the study is set up</h4>
-                <p>ResNet-18 runs share matched wall-clock time under the conference protocol, with 6 paired seeds. Each method is compared in two settings, CIFAR-100N human label noise and a clean long-tail split, on the 10,000-image official test set with 95% bootstrap intervals.</p>
-              </div>
               <div class="detail-group">
                 <h4>Checks across scales and baselines</h4>
                 <p>The scaling checks cover <strong>280 frozen checkpoints</strong> spanning ResNet-50, 3× training budgets, InfoBatch and single-seed ImageNet-1K. Exact two-center enumeration and 24 fixed-order audits examine when high-loss selection amplifies outliers.</p>
@@ -933,8 +926,9 @@
           </header>
 
           <div class="project-body">
-            <p class="project-purpose">Fine-grained recognition means telling apart closely related categories, such as flower species, bird species or aircraft variants. LeafLab studies how a large “teacher” model can train a compact “student” model by also showing it close-up crops of each image, and asks what the student actually learns from those crops and when the extra guidance stops helping.</p>
-            <p class="project-contribution"><strong>My contribution.</strong> I designed and built the training frameworks, planned and ran a controlled comparison of 565 models on flower, bird and aircraft datasets, fixing the comparisons in advance before opening the test sets, and built an app for inspecting individual predictions.</p>
+            <p class="project-purpose">Studies multi-view and crop-level regional knowledge distillation for compact fine-grained image recognition, asking what crop supervision transfers to single-image students and when it does not.</p>
+            <p class="project-contribution"><strong>My contribution.</strong> I designed and implemented the multi-view and regional distillation frameworks, pre-registered and ran the 565-model controlled evaluation across Flowers-102, CUB-200 and FGVC-Aircraft, examined how BatchNorm statistics behave when crops are replayed during distillation, and built the prediction-inspection app.</p>
+            <p class="project-result"><strong>How the study is set up.</strong> Conditions share matched training budgets and run with 5 seeds. The 125 paired contrasts were registered before a one-shot unlock of the official CUB-200 (5,794 images) and FGVC-Aircraft (3,333 images) test sets, and are reported with 20,000 stratified paired bootstrap resamples.</p>
             <p class="result-context">Results will be shared after publication.</p>
             <ul class="tech-list" aria-label="Technologies and methods">
               <li>Knowledge distillation</li>
@@ -945,20 +939,15 @@
           </div>
 
           <details class="project-details">
-            <summary><span class="summary-label">Study design, methods, controls and tools</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
+            <summary><span class="summary-label">Methods, controls and tools</span><img class="ui-icon" src="assets/icon-add.svg" width="24" height="24" alt="" aria-hidden="true"></summary>
             <div class="details-content">
-              <div class="detail-group">
-                <h4>Research question and study design</h4>
-                <p>The study covers multi-view and crop-level regional knowledge distillation for compact fine-grained image recognition, asking what crop supervision transfers to single-image students and when it does not. I designed and implemented the multi-view and regional distillation frameworks, and pre-registered and ran the 565-model controlled evaluation across Flowers-102, CUB-200 and FGVC-Aircraft.</p>
-                <p>Conditions share matched training budgets and run with 5 seeds. The 125 paired contrasts were registered before a one-shot unlock of the official CUB-200 (5,794 images) and FGVC-Aircraft (3,333 images) test sets, and are reported with 20,000 stratified paired bootstrap resamples.</p>
-              </div>
               <div class="detail-group">
                 <h4>Controls that separate mechanisms</h4>
                 <p>Fixed-mismatch and same-class cross-image donor controls test whether regional supervision depends on position-matched signals or acts as general soft-target regularization. Single-image MobileNetV3-Large and EfficientNet-B0 students are compared with a 10-view MobileNetV3-Small at matched MACs.</p>
               </div>
               <div class="detail-group">
                 <h4>BatchNorm during crop replay</h4>
-                <p>I examined how BatchNorm statistics behave when crops are replayed during distillation. Under full fine-tuning, crop forwards in eval mode use whole-image running BatchNorm statistics while backbone weights change. The study compares computing batch statistics during crop forwards (<code>crop_bn_batch</code>) with post-hoc BN recalibration.</p>
+                <p>Under full fine-tuning, crop forwards in eval mode use whole-image running BatchNorm statistics while backbone weights change. The study compares computing batch statistics during crop forwards (<code>crop_bn_batch</code>) with post-hoc BN recalibration.</p>
               </div>
               <div class="detail-group">
                 <h4>Teacher boundaries</h4>
