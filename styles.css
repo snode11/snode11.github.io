@@ -2064,56 +2064,6 @@ body:has(.image-viewer[open]) { overflow: hidden; }
   filter: drop-shadow(1px 3px 2px #073e2830);
 }
 
-/* Easter Egg 5.4: Footer cut-paper forest fox */
-.footer-critter {
-  position: absolute;
-  left: -10px;
-  bottom: -14px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: default;
-  pointer-events: none;
-  overflow: visible;
-}
-.has-reading-nav .footer-critter { pointer-events: auto; cursor: pointer; }
-.footer-critter svg { display: block; overflow: visible; }
-.critter-fox {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  transform: translate(-18px, 16px) scale(0.86);
-  opacity: 0.72;
-  transition: transform 320ms steps(3, end), opacity 260ms var(--ease-out);
-}
-.footer-critter.is-peeking .critter-fox,
-.footer-critter:hover .critter-fox,
-.footer-critter:focus-visible .critter-fox {
-  transform: translate(2px, 0) scale(1);
-  opacity: 1;
-}
-.footer-critter.is-happy .critter-head {
-  transform-box: fill-box;
-  transform-origin: 50% 80%;
-  animation: foxHeadNod 620ms steps(2, end);
-}
-.footer-critter.is-happy .critter-tail,
-.footer-critter.is-happy .critter-tail-tip {
-  transform-box: fill-box;
-  transform-origin: 15% 85%;
-  animation: foxTailWag 620ms steps(2, end);
-}
-@keyframes foxHeadNod {
-  0% { transform: rotate(0deg); }
-  33% { transform: rotate(-7deg) translateY(-2px); }
-  66% { transform: rotate(5deg); }
-  100% { transform: rotate(0deg); }
-}
-@keyframes foxTailWag {
-  0% { transform: rotate(0deg); }
-  33% { transform: rotate(10deg); }
-  66% { transform: rotate(-6deg); }
-  100% { transform: rotate(0deg); }
-}
 
 /* ==================== MOBILE READING NAV & PROJECT DRAWER ==================== */
 .reading-nav { display: none; }
@@ -2187,8 +2137,8 @@ html[data-motion="paused"] .board-layer {
     width: 175px;
     opacity: 0.48;
   }
-  .board-layer-far .board-mountains polygon:nth-child(1),
-  .board-layer-far .board-mountains polygon:nth-child(2) { display: none; }
+  .board-layer-far .board-mountains polygon:nth-of-type(1),
+  .board-layer-far .board-mountains polygon:nth-of-type(2) { display: none; }
   .board-moon { right: 30%; }
   .mountain-trigger { left: auto; right: 48px; width: 96px; height: 60px; z-index: 5; }
   .sky-tod-btn { top: 4px; right: 4px; width: 44px; height: 44px; }
@@ -2216,7 +2166,6 @@ html[data-motion="paused"] .board-layer {
   .project { grid-template-columns: minmax(175px, 38%) minmax(0, 1fr); }
   .site-footer { min-height: 190px; padding-right: 125px; padding-bottom: 72px; }
   .cartman-corner { width: 162px; bottom: -34px; right: -34px; }
-  .footer-critter svg { width: 76px; height: 64px; }
 
   .has-reading-nav .site-layout { padding-bottom: calc(114px + env(safe-area-inset-bottom)); }
   .reading-nav:not([hidden]) {
@@ -2414,8 +2363,6 @@ html[data-motion="paused"] .board-layer {
   .site-footer { display: block; min-height: 154px; font-size: 12px; padding: 16px 0 80px; }
   .site-footer a { display: inline-flex; align-items: center; margin-top: 10px; min-height: 44px; }
   .cartman-corner { width: 112px; bottom: -24px; right: -18px; }
-  .footer-critter { left: -4px; bottom: -10px; }
-  .footer-critter svg { width: 66px; height: 55px; }
 }
 
 /* ==================== ACCESSIBILITY: REDUCED MOTION (HIGHEST PRIORITY) ==================== */
@@ -2429,7 +2376,6 @@ html[data-motion="paused"] .board-layer {
   .board-layer { transform: none !important; }
   .board-snow-layer { display: none !important; }
   .motion-toggle { display: none !important; }
-  .critter-fox { transform: none !important; opacity: 1 !important; }
 }
 /* Separate rule: an unsupported pseudo-element would invalidate the whole selector list above. */
 @supports selector(::details-content) {
@@ -2442,7 +2388,7 @@ html[data-motion="paused"] .board-layer {
 @media print {
   :root { --ink: #111; --muted: #444; }
   body { background: white; color: black; font-size: 11pt; }
-  body::before, .profile::after, main::before, .cartman-corner, .footer-critter, .board-scene, .mountain-trigger, .sky-tod-btn, .motion-toggle, .section-nav, .profile-note, .site-footer a, .reading-nav, .project-preview, .project-gallery, .research-shot, .scroll-progress, .details-collapse, .copy-email-btn, .copy-status, .summary-badge, .project-details summary .ui-icon, .diorama-controls, .project-index, .project-manuscript-note, .metric-track {
+  body::before, .profile::after, main::before, .cartman-corner, .board-scene, .mountain-trigger, .sky-tod-btn, .motion-toggle, .section-nav, .profile-note, .site-footer a, .reading-nav, .project-preview, .project-gallery, .research-shot, .scroll-progress, .details-collapse, .copy-email-btn, .copy-status, .summary-badge, .project-details summary .ui-icon, .diorama-controls, .project-index, .project-manuscript-note, .metric-track {
     display: none !important;
   }
   .screenshot-zoom, .image-viewer { display: none; }

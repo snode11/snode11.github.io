@@ -529,17 +529,20 @@
 
     function swayPine(info, angle, delay) {
       const ease = 'cubic-bezier(.37, 0, .63, 1)';
-      const anim = info.pine.animate([
+      const keyframes = [
         { transform: 'rotate(0deg)', easing: ease },
         { transform: `rotate(${angle.toFixed(2)}deg)`, offset: 0.3, easing: ease },
         { transform: `rotate(${(-angle * 0.35).toFixed(2)}deg)`, offset: 0.6, easing: ease },
         { transform: `rotate(${(angle * 0.12).toFixed(2)}deg)`, offset: 0.82, easing: ease },
         { transform: 'rotate(0deg)' },
-      ], { duration: 2400, delay });
-      activePineAnims.add(anim);
-      const done = () => activePineAnims.delete(anim);
-      anim.onfinish = done;
-      anim.oncancel = done;
+      ];
+      for (const node of [info.pine, ...(info.pine._shadowTwins || [])]) {
+        const anim = node.animate(keyframes, { duration: 2400, delay });
+        activePineAnims.add(anim);
+        const done = () => activePineAnims.delete(anim);
+        anim.onfinish = done;
+        anim.oncancel = done;
+      }
     }
 
     function scheduleNaturalBreeze() {
@@ -679,8 +682,12 @@
     let panY = 0;
     let isActualSizeMode = false;
     let lastBaseW = 0;
+    let lastValidBase = { w: 0, h: 0, vw: 0, vh: 0 };
     let loadToken = 0;
     let handledToken = -1;
+    let bgUpgradeToken = 0;
+    let bgUpgradeSrc = '';
+    let pendingSeamlessSwap = null;
     const preloadedUrls = new Set();
     const viewerChipBtns = [];
 
@@ -759,6 +766,56 @@
       viewerImage.src = url;
     }
 
+    function cancelBackgroundUpgrade() {
+      bgUpgradeToken += 1;
+      bgUpgradeSrc = '';
+      pendingSeamlessSwap = null;
+    }
+
+    function requestFullResUpgrade() {
+      if (!currentFullSrc || viewerImage.src === currentFullSrc || pendingZoomRequest) return;
+      if (bgUpgradeSrc === currentFullSrc) return;
+      const targetSrc = currentFullSrc;
+      const token = ++bgUpgradeToken;
+      bgUpgradeSrc = targetSrc;
+
+      const loader = new Image();
+      loader.decoding = 'async';
+      loader.src = targetSrc;
+
+      const commitSwap = () => {
+        if (token !== bgUpgradeToken) return;
+        bgUpgradeSrc = '';
+        if (!imageViewer.open || currentFullSrc !== targetSrc || viewerImage.src === targetSrc || pendingZoomRequest) {
+          return;
+        }
+        const prevBase = getBaseImageRect();
+        pendingSeamlessSwap = {
+          prevBaseW: prevBase.w,
+          wasActualSize: isActualSizeMode,
+        };
+        setViewerImageSrc(targetSrc);
+        if (viewerImage.complete && viewerImage.naturalWidth > 0) {
+          showLoadedImage();
+        }
+      };
+
+      const failSwap = () => {
+        if (token !== bgUpgradeToken) return;
+        bgUpgradeSrc = '';
+      };
+
+      if (typeof loader.decode === 'function') {
+        loader.decode().then(commitSwap, () => {
+          if (loader.complete && loader.naturalWidth > 0) commitSwap();
+          else failSwap();
+        });
+      } else {
+        loader.onload = commitSwap;
+        loader.onerror = failSwap;
+      }
+    }
+
     function getFullNaturalSize() {
       if (viewerImage.src === currentFullSrc && viewerImage.naturalWidth > 0 && viewerImage.naturalHeight > 0) {
         return { nw: viewerImage.naturalWidth, nh: viewerImage.naturalHeight };
@@ -784,10 +841,14 @@
       const nw = viewerImage.naturalWidth;
       const nh = viewerImage.naturalHeight;
       if (!Number.isFinite(vw) || !Number.isFinite(vh) || vw <= 0 || vh <= 0 || nw <= 0 || nh <= 0) {
+        if (pendingSeamlessSwap && lastValidBase.w > 0 && vw > 0 && vh > 0) {
+          return { w: lastValidBase.w, h: lastValidBase.h, vw, vh };
+        }
         return { w: 0, h: 0, vw: Math.max(0, vw || 0), vh: Math.max(0, vh || 0) };
       }
       const ratio = Math.min(1, vw / nw, vh / nh);
-      return { w: nw * ratio, h: nh * ratio, vw, vh };
+      lastValidBase = { w: nw * ratio, h: nh * ratio, vw, vh };
+      return lastValidBase;
     }
 
     function getActualScale() {
@@ -833,6 +894,7 @@
     }
 
     function fitImage(animate = false) {
+      pendingSeamlessSwap = null;
       scale = 1;
       panX = 0;
       panY = 0;
@@ -895,6 +957,7 @@
 
     function ensureFullResForZoom(targetScale, clientX, clientY) {
       if (currentFullSrc && viewerImage.src !== currentFullSrc) {
+        cancelBackgroundUpgrade();
         const terms = mediaTerms();
         pendingZoomRequest = { targetScale, clientX, clientY };
         viewerSize.disabled = true;
@@ -918,7 +981,29 @@
       if (pendingZoomRequest) {
         const req = pendingZoomRequest;
         pendingZoomRequest = null;
+        pendingSeamlessSwap = null;
         zoomToPoint(req.targetScale, req.clientX, req.clientY, true);
+        return;
+      }
+      if (pendingSeamlessSwap) {
+        const swap = pendingSeamlessSwap;
+        pendingSeamlessSwap = null;
+        const newBase = getBaseImageRect();
+        const nextActual = getActualScale();
+        if (swap.wasActualSize) {
+          scale = nextActual;
+        } else if (swap.prevBaseW > 0 && newBase.w > 0 && scale > ZOOM_EPS) {
+          const renderedW = swap.prevBaseW * scale;
+          scale = Math.max(1, Math.min(nextActual, renderedW / newBase.w));
+          isActualSizeMode = Math.abs(scale - nextActual) <= 0.005;
+        }
+        applyTransform(false);
+        if (scale > ZOOM_EPS) {
+          const terms = mediaTerms();
+          viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag or two-finger scroll to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
+        } else {
+          viewerHelp.textContent = fitHelpMessage();
+        }
         return;
       }
       if (isActualSizeMode) {
@@ -940,6 +1025,8 @@
       currentKind = link.dataset.mediaKind === 'figure' ? 'figure' : 'screenshot';
       currentFullSrc = link.href;
       pendingZoomRequest = null;
+      cancelBackgroundUpgrade();
+      lastValidBase = { w: 0, h: 0, vw: 0, vh: 0 };
       setMoreOpen(false);
       const terms = mediaTerms();
       const previewSrc = link.dataset.preview
@@ -977,6 +1064,7 @@
       if (!imageViewer.open) return;
       const terms = mediaTerms();
       pendingZoomRequest = null;
+      cancelBackgroundUpgrade();
       viewerImage.hidden = true;
       viewerSize.disabled = true;
       viewerViewport.setAttribute('aria-busy', 'false');
@@ -1087,8 +1175,8 @@
         panX = (m.midX - cx) - ptX * scale;
         panY = (m.midY - cy) - ptY * scale;
         applyTransform(false);
-        if (scale > 1.05 && currentFullSrc && viewerImage.src !== currentFullSrc) {
-          setViewerImageSrc(currentFullSrc);
+        if (scale > 1.05) {
+          requestFullResUpgrade();
         }
       } else if (gestureMode === 'pan' && pointers.size === 1) {
         const dx = event.clientX - startPointerX;
@@ -1188,10 +1276,10 @@
         const dy = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
         const factor = Math.exp(-dy * 0.011);
         const nextScale = Math.max(1, Math.min(actualMax, scale * factor));
-        if (nextScale > 1.05 && currentFullSrc && viewerImage.src !== currentFullSrc) {
-          setViewerImageSrc(currentFullSrc);
-        }
         zoomToPoint(nextScale, event.clientX, event.clientY, false);
+        if (nextScale > 1.05) {
+          requestFullResUpgrade();
+        }
         return;
       }
       if (scale > ZOOM_EPS) {
@@ -1225,9 +1313,22 @@
         return;
       }
       const targetRect = viewerViewport.getBoundingClientRect();
-      const nw = thumbImg.naturalWidth || 1600;
-      const nh = thumbImg.naturalHeight || 960;
-      const fitRatio = Math.min(targetRect.width / nw, targetRect.height / nh);
+      let nw = 0;
+      let nh = 0;
+      if (viewerImage.complete && viewerImage.naturalWidth > 0 && viewerImage.naturalHeight > 0) {
+        nw = viewerImage.naturalWidth;
+        nh = viewerImage.naturalHeight;
+      } else {
+        const fullSize = getFullNaturalSize();
+        if (sourceLink.dataset.preview && fullSize.nw > 1600) {
+          nw = 1600;
+          nh = Math.max(1, Math.round((1600 * fullSize.nh) / fullSize.nw));
+        } else {
+          nw = fullSize.nw;
+          nh = fullSize.nh;
+        }
+      }
+      const fitRatio = Math.min(1, targetRect.width / nw, targetRect.height / nh);
       const endW = nw * fitRatio;
       const endH = nh * fitRatio;
       const endLeft = targetRect.left + (targetRect.width - endW) / 2;
@@ -1420,6 +1521,7 @@
       clearGhost();
       imageViewer.classList.remove('is-closing', 'is-flip-opening', 'is-flip-closing', 'is-flip-managed');
       pendingZoomRequest = null;
+      cancelBackgroundUpgrade();
       pointers.clear();
       gestureMode = 'none';
       setMoreOpen(false);
@@ -1728,7 +1830,7 @@
     });
   }
 
-  // ==================== FOOTER CARTMAN WAVE & FOREST FOX EASTER EGG ====================
+  // ==================== FOOTER CARTMAN WAVE ====================
   const cartman = document.querySelector('.cartman-corner');
   function triggerCartmanWave() {
     if (!cartman || isAmbientDisabled() || cartman.classList.contains('is-waving')) return;
@@ -1746,44 +1848,9 @@
       }, { threshold: 0.35 });
       cartmanObserver.observe(cartman);
     }
-    document.querySelector('.site-footer a')?.addEventListener('mouseenter', triggerCartmanWave);
-  }
-
-  const critter = document.querySelector('.footer-critter');
-  if (critter) {
-    let peekTimer = 0;
-    let happyTimer = 0;
-
-    function triggerCritterPeek(duration = 2800) {
-      if (isAmbientDisabled()) return;
-      critter.classList.add('is-peeking');
-      clearTimeout(peekTimer);
-      peekTimer = setTimeout(() => critter.classList.remove('is-peeking'), duration);
-    }
-
-    function triggerCritterHappy() {
-      if (isAmbientDisabled()) return;
-      triggerCritterPeek(2400);
-      critter.classList.remove('is-happy');
-      void critter.offsetWidth;
-      critter.classList.add('is-happy');
-      clearTimeout(happyTimer);
-      happyTimer = setTimeout(() => critter.classList.remove('is-happy'), 700);
-    }
-
-    critter.addEventListener('click', triggerCritterHappy);
-    critter.addEventListener('mouseenter', triggerCritterHappy);
-
-    if ('IntersectionObserver' in window) {
-      const critterObserver = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          setTimeout(() => triggerCritterPeek(3000), 420);
-          critterObserver.unobserve(entry.target);
-        }
-      }, { threshold: 0.3 });
-      critterObserver.observe(critter);
-    }
+    document.querySelector('.site-footer a')?.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse' && finePointer.matches) triggerCartmanWave();
+    });
   }
 
   // ==================== COPY EMAIL BUTTON ====================

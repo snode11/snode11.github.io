@@ -860,6 +860,17 @@
     });
   }
 
+  function initAmbientShadows() {
+    for (const svg of document.querySelectorAll('.board-scene svg')) {
+      const pines = [...svg.querySelectorAll('.board-pine')];
+      const twins = bakeFlatShadows(svg, pines);
+      for (const [pine, shadowNodes] of twins) {
+        pine._shadowTwins = shadowNodes;
+      }
+    }
+  }
+
+  initAmbientShadows();
   initWindScene();
   initOrderDPScene();
   initLeafLabScene();
