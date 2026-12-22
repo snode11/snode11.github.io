@@ -16,7 +16,7 @@
     : !motion.isPaused());
 
   // ==================== READABLE STEP LINE ====================
-  // The labels drawn inside an illustration end up 5-8px tall at the size the page shows it.
+  // The labels drawn inside an illustration only name its parts.
   // This line under the picture says in plain text what the current step shows. Every line is
   // stacked in one grid cell, so the caption keeps the height of the longest and never jumps.
   function makeStepLine(figure, lines) {
@@ -181,7 +181,7 @@
 
     // Gusts enter from the left and travel across the scene as a wind front.
     const FRONT_SPEED = 1300; // viewBox units per second
-    const IDLE_FRAME_MS = 40; // ~24 fps while nobody is interacting
+    const IDLE_FRAME_MS = 24; // about 30 fps while nobody is interacting
     let gusts = [];
 
     let inView = false;
@@ -478,138 +478,70 @@
     });
   }
 
-  // ==================== 3. LEAFLAB REGIONAL DISTILLATION ====================
+  // ==================== 3. LEAFLAB CONTROLLED TARGET SUBSTITUTIONS ====================
   function initLeafLabScene() {
     const figure = document.querySelector('[data-scene="leaflab"]');
     if (!figure) return;
 
+    const stage = figure.querySelector('.diorama-stage');
     const svg = figure.querySelector('.diorama-svg');
     if (svg) bakeFlatShadows(svg);
-    const cropFrames = [...figure.querySelectorAll('.leaf-crop-frame')];
-    const cropBtns = [...figure.querySelectorAll('[data-leaf-crop]')];
+    const modeBtns = [...figure.querySelectorAll('[data-leaf-mode]')];
     const replayBtn = figure.querySelector('[data-leaf-replay]');
     const statusEl = figure.querySelector('.scene-status');
 
-    const cropNames = ['Tip venation', 'Midrib and veins', 'Serrated margin'];
-    const showStep = makeStepLine(figure, {
-      none: 'Full image → local crops → transfer to a single-image student.',
-      0: 'Crop 1 of 3 · Tip venation, transferred to the single-image student.',
-      1: 'Crop 2 of 3 · Midrib and veins, transferred to the single-image student.',
-      2: 'Crop 3 of 3 · Serrated margin, transferred to the single-image student.',
-    });
+    const MODES = ['aligned', 'misplaced', 'donor', 'mean'];
+    const LINES = {
+      aligned: 'Aligned · Each of the nine sites gets the teacher’s prediction for its own crop.',
+      misplaced: 'Misplaced · The same nine predictions, each moved to a different site.',
+      donor: 'Another image · Predictions come from a different image of the same class.',
+      mean: 'Class mean · One averaged prediction for the class, repeated at all nine sites.',
+    };
+    const STEP_MS = 2600;
+    const showStep = makeStepLine(figure, LINES);
     let demoTimers = [];
     let autoPlayed = false;
-    let pinnedFocus = null;
 
     function clearDemoTimers() {
       for (const t of demoTimers) clearTimeout(t);
       demoTimers = [];
     }
 
-    function setFocus(focusVal, announce = false) {
-      figure.dataset.focus = focusVal;
-      showStep(focusVal);
-      for (const btn of cropBtns) {
-        btn.setAttribute('aria-pressed', String(btn.dataset.leafCrop === focusVal));
-      }
-      if (announce && statusEl) {
-        if (focusVal === 'none') {
-          statusEl.textContent = 'Showing full cut-paper leaf.';
-        } else {
-          const idx = Number(focusVal);
-          statusEl.textContent = `Inspecting local crop: ${cropNames[idx] || 'region'} with conceptual transfer arrow to single-image view.`;
-        }
-      }
+    function setMode(mode, announce = false) {
+      figure.dataset.mode = mode;
+      showStep(mode);
+      for (const btn of modeBtns) btn.setAttribute('aria-pressed', String(btn.dataset.leafMode === mode));
+      if (announce && statusEl) statusEl.textContent = LINES[mode];
     }
 
-    function playDemoSequence(announce = false, userAsked = false) {
+    // Walks through the four targets once, then rests on the aligned grid.
+    function playDemoSequence(userAsked = false) {
       clearDemoTimers();
-      pinnedFocus = null;
-      if (!canAnimate(userAsked)) {
-        setFocus('1', announce);
-        return;
-      }
-      setFocus('none', false);
-      const steps = [
-        { delay: 260, val: '0' },
-        { delay: 1320, val: '1' },
-        { delay: 2380, val: '2' },
-        { delay: 3440, val: '1' },
-      ];
-      for (const s of steps) {
+      setMode('aligned');
+      if (!canAnimate(userAsked)) return;
+      [...MODES.slice(1), 'aligned'].forEach((mode, i) => {
         demoTimers.push(setTimeout(() => {
-          if (canAnimate(userAsked) && pinnedFocus === null) {
-            setFocus(s.val, false);
-          }
-        }, s.delay));
-      }
-      if (announce && statusEl) {
-        statusEl.textContent = 'Replaying local crop sequence: tip, midrib, margin, and resting on midrib transfer.';
-      }
+          if (canAnimate(userAsked)) setMode(mode);
+          if (i === MODES.length - 1) demoTimers = [];
+        }, STEP_MS * (i + 1)));
+      });
     }
 
-    cropBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        clearDemoTimers();
-        autoPlayed = true;
-        const val = btn.dataset.leafCrop;
-        if (figure.dataset.focus === val) {
-          pinnedFocus = null;
-          setFocus('none', true);
-        } else {
-          pinnedFocus = val;
-          setFocus(val, true);
-        }
-      });
-    });
+    function choose(mode) {
+      clearDemoTimers();
+      autoPlayed = true;
+      setMode(mode, true);
+    }
 
-    cropFrames.forEach(frame => {
-      const idx = frame.dataset.crop;
-      frame.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'mouse' && finePointer.matches && pinnedFocus === null) {
-          clearDemoTimers();
-          autoPlayed = true;
-          setFocus(idx, false);
-        }
-      });
-      frame.addEventListener('pointerleave', event => {
-        if (event.pointerType === 'mouse' && finePointer.matches && pinnedFocus === null) {
-          setFocus('1', false);
-        }
-      });
-      frame.addEventListener('click', () => {
-        clearDemoTimers();
-        autoPlayed = true;
-        if (figure.dataset.focus === idx && pinnedFocus === idx) {
-          pinnedFocus = null;
-          setFocus('none', true);
-        } else {
-          pinnedFocus = idx;
-          setFocus(idx, true);
-        }
-      });
-      frame.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          clearDemoTimers();
-          autoPlayed = true;
-          if (figure.dataset.focus === idx && pinnedFocus === idx) {
-            pinnedFocus = null;
-            setFocus('none', true);
-          } else {
-            pinnedFocus = idx;
-            setFocus(idx, true);
-          }
-        }
-      });
-    });
-
+    for (const btn of modeBtns) btn.addEventListener('click', () => choose(btn.dataset.leafMode));
+    stage?.addEventListener('click', () => choose(MODES[(MODES.indexOf(figure.dataset.mode) + 1) % MODES.length]));
     replayBtn?.addEventListener('click', () => {
       autoPlayed = true;
-      playDemoSequence(true, true);
+      if (statusEl) statusEl.textContent = 'Replaying the four kinds of teacher target.';
+      playDemoSequence(true);
     });
 
-    setFocus(motion.isAmbientDisabled() ? '1' : (figure.dataset.focus || 'none'), false);
+    setMode('aligned');
 
     if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver(entries => {
@@ -617,25 +549,22 @@
           if (entry.isIntersecting) {
             if (!autoPlayed && !motion.isAmbientDisabled()) {
               autoPlayed = true;
-              demoTimers.push(setTimeout(() => playDemoSequence(false), 450));
-            } else if (!autoPlayed && motion.isAmbientDisabled()) {
-              autoPlayed = true;
-              setFocus('1', false);
+              playDemoSequence();
             }
           } else if (demoTimers.length) {
-            // Left part-way through the sequence: rest on the midrib crop, never on a bare leaf.
+            // Left part-way through the sequence: rest on the aligned grid.
             clearDemoTimers();
-            if (pinnedFocus === null) setFocus('1', false);
+            setMode('aligned');
           }
         }
-      }, { threshold: 0.4 });
+      }, { threshold: 0.55 });
       obs.observe(figure);
     }
 
     motion.subscribe(paused => {
-      if (paused) {
+      if (paused && demoTimers.length) {
         clearDemoTimers();
-        if (figure.dataset.focus === 'none' && pinnedFocus === null) setFocus('1', false);
+        setMode('aligned');
       }
     });
   }
@@ -676,14 +605,22 @@
         end: [860, 516],
       },
     };
+    const showStep = makeStepLine(figure, {
+      study: 'Route 1 of 3 · Lobby → central corridor → Study (doorway-guided).',
+      lounge: 'Route 2 of 3 · Lobby → central corridor → Lounge (doorway-guided).',
+      reading: 'Route 3 of 3 · Lobby → central corridor → Reading room (doorway-guided).',
+    });
 
     let currentDest = 'study';
     let animRaf = 0;
+    let settleTimer = 0;
     let autoPlayed = false;
     let inView = false;
+    const PAPER_SETTLE_MS = 560; // the sheet's own drop-in (--dur-settle)
 
     function syncDestinationUI(destKey, arrived) {
       figure.dataset.dest = destKey;
+      showStep(destKey);
       for (const btn of destButtons) {
         btn.setAttribute('aria-pressed', String(btn.dataset.wfDest === destKey));
       }
@@ -704,6 +641,8 @@
     }
 
     function cancelRouteAnim() {
+      clearTimeout(settleTimer);
+      settleTimer = 0;
       if (animRaf) {
         cancelAnimationFrame(animRaf);
         animRaf = 0;
@@ -721,6 +660,17 @@
       routeShadow.style.strokeDashoffset = '';
       locator.setAttribute('transform', `translate(${route.end[0]}, ${route.end[1]})`);
       syncDestinationUI(destKey, false);
+    }
+
+    // Before the first play the plan shows no route yet, so nothing has to be erased.
+    function hideRoute() {
+      const len = routePath.getTotalLength();
+      for (const path of [routePath, routeShadow]) {
+        path.style.strokeDasharray = `${len}`;
+        path.style.strokeDashoffset = `${len}`;
+      }
+      const start = routePath.getPointAtLength(0);
+      locator.setAttribute('transform', `translate(${start.x}, ${start.y})`);
     }
 
     function playRoute(destKey, announce = false, userAsked = announce) {
@@ -833,6 +783,7 @@
 
     // Initialize clean resting state for no-animation fallback before first intersection
     setInstantRoute('study');
+    if ('IntersectionObserver' in window && !motion.isAmbientDisabled()) hideRoute();
 
     if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver(entries => {
@@ -841,9 +792,10 @@
           if (inView) {
             if (!autoPlayed && !motion.isAmbientDisabled()) {
               autoPlayed = true;
-              playRoute(currentDest, false);
+              hideRoute();
+              settleTimer = setTimeout(() => playRoute(currentDest, false), PAPER_SETTLE_MS);
             }
-          } else {
+          } else if (autoPlayed) {
             cancelRouteAnim();
             setInstantRoute(currentDest);
           }

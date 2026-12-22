@@ -469,21 +469,27 @@
     let curX = 0;
     let curY = 0;
     let parallaxRaf = 0;
+    let parallaxTime = 0;
 
     function resetLayers() {
       for (const layer of [...farLayers, layerMid, layerFront]) layer.style.transform = '';
     }
 
-    function tickParallax() {
+    function tickParallax(now) {
       parallaxRaf = 0;
       if (isMotionPaused() || !finePointer.matches || narrowScreen.matches) {
         curX = 0;
         curY = 0;
+        parallaxTime = 0;
         resetLayers();
         return;
       }
-      curX += (targetX - curX) * 0.08;
-      curY += (targetY - curY) * 0.08;
+      // Ease by elapsed time, so the drift feels the same at 60 Hz and 120 Hz.
+      const dt = parallaxTime ? Math.min(0.05, (now - parallaxTime) / 1000) : 1 / 60;
+      const ease = 1 - Math.exp(-5 * dt);
+      parallaxTime = now;
+      curX += (targetX - curX) * ease;
+      curY += (targetY - curY) * ease;
       const far = `translate3d(${(curX * 1.6).toFixed(2)}px, ${(curY * 1.3).toFixed(2)}px, 0)`;
       for (const layer of farLayers) layer.style.transform = far;
       layerMid.style.transform = `translate3d(${(curX * 3.2).toFixed(2)}px, ${(curY * 2.4).toFixed(2)}px, 0)`;
@@ -491,6 +497,8 @@
 
       if (Math.abs(targetX - curX) > 0.008 || Math.abs(targetY - curY) > 0.008) {
         parallaxRaf = requestAnimationFrame(tickParallax);
+      } else {
+        parallaxTime = 0;
       }
     }
 

@@ -101,11 +101,12 @@
   }
   </script>
   <link rel="preload" href="assets/fonts/nunito-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/nunito-sans-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/nunito-sans-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=bf4a75a231b9">
-  <script src="site.js?v=91a716e1cd2d" defer></script>
-  <script src="scenes.js?v=570b9e3c2d1e" defer></script>
+  <link rel="stylesheet" href="styles.css?v=a671fe25dd6a">
+  <script src="site.js?v=ec4e37a0676f" defer></script>
+  <script src="scenes.js?v=34eed7b48660" defer></script>
 </head>
 <body>
   <svg class="svg-shared-defs" aria-hidden="true" focusable="false">
@@ -333,7 +334,7 @@
             <li class="manuscript-item">
               <span class="education-marker" aria-hidden="true"></span>
               <div class="manuscript-body">
-                <h4>What Crop-Level Teacher Supervision Actually Transfers: A Controlled Empirical Study in Fine-Grained Recognition</h4>
+                <h4>What Drives Gains in Fixed-Grid Crop Distillation? Controlled Target Substitutions</h4>
                 <p class="manuscript-meta"><span class="manuscript-status status-prep">In preparation</span> <span class="manuscript-detail">Empirical study, preparing for IJCAI 2027</span> <a class="manuscript-jump" href="#leaflab">LeafLab project</a></p>
               </div>
             </li>
@@ -624,15 +625,14 @@
                 <!-- Subtle sorting zone shown when selected or replaced -->
                 <g class="orderdp-zone">
                   <rect x="64" y="34" width="992" height="422" rx="10" fill="#f3ebd8" fill-opacity="0.56" stroke="#8a7e64" stroke-width="3" stroke-dasharray="14 10" />
-                  <rect class="orderdp-zone-banner" x="244" y="16" width="632" height="44" rx="4" fill="#f4cf64" filter="url(#paper-shadow-soft)" />
-                  <text class="orderdp-zone-title title-selected" x="560" y="45" text-anchor="middle" fill="#17382b" font-family="Nunito Sans, sans-serif" font-size="22" font-weight="700">High-loss top-q captures both:</text>
-                  <text class="orderdp-zone-title title-replaced" x="560" y="45" text-anchor="middle" fill="#17382b" font-family="Nunito Sans, sans-serif" font-size="21" font-weight="700">Local rank replacement damps outlier &amp; retains coverage:</text>
+                  <rect class="orderdp-zone-banner" x="330" y="8" width="460" height="56" rx="4" fill="#f4cf64" filter="url(#paper-shadow-soft)" />
+                  <text class="orderdp-zone-title title-selected" x="560" y="49" text-anchor="middle" fill="#17382b" font-family="Nunito Sans, sans-serif" font-size="36" font-weight="700">Top-q loss</text>
+                  <text class="orderdp-zone-title title-replaced" x="560" y="49" text-anchor="middle" fill="#17382b" font-family="Nunito Sans, sans-serif" font-size="36" font-weight="700">Local replacement</text>
                 </g>
 
                 <!-- Deferred tray line -->
                 <g class="orderdp-tray">
-                  <text class="orderdp-tray-title tray-selected" x="560" y="492" text-anchor="middle" fill="#5b5a4b" font-family="Nunito Sans, sans-serif" font-size="19" font-weight="700">Lower-loss samples (skipped this pass)</text>
-                  <text class="orderdp-tray-title tray-replaced" x="560" y="492" text-anchor="middle" fill="#5b5a4b" font-family="Nunito Sans, sans-serif" font-size="19" font-weight="700">Deferred lower-loss pool &amp; damped extreme outlier</text>
+                  <text class="orderdp-tray-title" x="560" y="504" text-anchor="middle" fill="#5b5a4b" font-family="Nunito Sans, sans-serif" font-size="34" font-weight="700">Skipped this pass</text>
                 </g>
 
                 <!-- Sample Card 0: Clear Plane (low loss) -->
@@ -645,9 +645,9 @@
                     <!-- Conceptual loss bar (qualitative, not an experimental value) -->
                     <g class="sample-loss">
                       <rect x="-100" y="52" width="200" height="8" rx="4" fill="#e3dac4" />
-                      <rect x="-100" y="52" width="44" height="8" rx="4" fill="#9a9580" />
+                      <rect x="-100" y="52" width="44" height="8" rx="4" fill="#787360" />
                     </g>
-                    <text x="0" y="84" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Plane</text>
+                    <text x="0" y="94" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="36" font-weight="700">Plane</text>
                   </g>
                 </g>
 
@@ -668,9 +668,9 @@
                     <!-- Conceptual loss bar (qualitative, not an experimental value) -->
                     <g class="sample-loss">
                       <rect x="-100" y="52" width="200" height="8" rx="4" fill="#e3dac4" />
-                      <rect x="-100" y="52" width="28" height="8" rx="4" fill="#9a9580" />
+                      <rect x="-100" y="52" width="28" height="8" rx="4" fill="#787360" />
                     </g>
-                    <text x="0" y="84" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Car</text>
+                    <text x="0" y="94" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="36" font-weight="700">Car</text>
                   </g>
                 </g>
 
@@ -689,9 +689,9 @@
                     <!-- Conceptual loss bar (qualitative, not an experimental value) -->
                     <g class="sample-loss">
                       <rect x="-100" y="52" width="200" height="8" rx="4" fill="#e3dac4" />
-                      <rect x="-100" y="52" width="60" height="8" rx="4" fill="#9a9580" />
+                      <rect x="-100" y="52" width="60" height="8" rx="4" fill="#787360" />
                     </g>
-                    <text x="0" y="84" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Bird</text>
+                    <text x="0" y="94" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="36" font-weight="700">Bird</text>
                   </g>
                 </g>
 
@@ -710,9 +710,9 @@
                     <!-- Conceptual loss bar (qualitative, not an experimental value) -->
                     <g class="sample-loss">
                       <rect x="-100" y="52" width="200" height="8" rx="4" fill="#e3dac4" />
-                      <rect x="-100" y="52" width="36" height="8" rx="4" fill="#9a9580" />
+                      <rect x="-100" y="52" width="36" height="8" rx="4" fill="#787360" />
                     </g>
-                    <text x="0" y="84" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Fox</text>
+                    <text x="0" y="94" text-anchor="middle" fill="#233a2f" font-family="Nunito Sans, sans-serif" font-size="36" font-weight="700">Fox</text>
                   </g>
                 </g>
 
@@ -731,7 +731,7 @@
                       <rect x="-100" y="52" width="200" height="8" rx="4" fill="#e3dac4" />
                       <rect x="-100" y="52" width="172" height="8" rx="4" fill="#2f6b47" />
                     </g>
-                    <text x="0" y="84" text-anchor="middle" fill="#17382b" font-family="Nunito Sans, sans-serif" font-size="26" font-weight="700">Label: Plane</text>
+                    <text x="0" y="94" text-anchor="middle" fill="#17382b" font-family="Nunito Sans, sans-serif" font-size="36" font-weight="700">Label: Plane</text>
                   </g>
                 </g>
 
@@ -753,7 +753,7 @@
                       <rect x="-100" y="52" width="200" height="8" rx="4" fill="#e3dac4" />
                       <rect x="-100" y="52" width="190" height="8" rx="4" fill="#b84c3d" />
                     </g>
-                    <text x="0" y="84" text-anchor="middle" fill="#9c3b30" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Label: Plane</text>
+                    <text x="0" y="94" text-anchor="middle" fill="#9c3b30" font-family="Nunito Sans, sans-serif" font-size="36" font-weight="700">Label: Plane</text>
                   </g>
                 </g>
 
@@ -761,22 +761,15 @@
                 <g class="orderdp-badges">
                   <g class="orderdp-badge badge-hard" transform="translate(335, 400)" filter="url(#paper-shadow-soft)">
                     <rect x="-166" y="-32" width="332" height="72" rx="4" fill="#e2ebdf" stroke="#2f6b47" stroke-width="3.5" />
-                    <text x="0" y="-2" text-anchor="middle" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="26" font-weight="700">Hard example</text>
-                    <text x="0" y="25" text-anchor="middle" fill="#2d573d" font-family="Nunito Sans, sans-serif" font-size="20" font-weight="700">Cloud-occluded · true Plane</text>
+                    <text x="0" y="17" text-anchor="middle" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="36" font-weight="700">Hard example</text>
                   </g>
                   <g class="orderdp-badge badge-mislabeled" transform="translate(785, 400)" filter="url(#paper-shadow-soft)">
                     <rect x="-166" y="-32" width="332" height="72" rx="4" fill="#f7e3de" stroke="#b84c3d" stroke-width="3.5" />
-                    <text x="0" y="-2" text-anchor="middle" fill="#8f3227" font-family="Nunito Sans, sans-serif" font-size="26" font-weight="700">Mislabeled example</text>
-                    <text x="0" y="25" text-anchor="middle" fill="#8f3227" font-family="Nunito Sans, sans-serif" font-size="20" font-weight="700">Ship · labeled Plane</text>
+                    <text x="0" y="17" text-anchor="middle" fill="#8f3227" font-family="Nunito Sans, sans-serif" font-size="36" font-weight="700">Mislabeled</text>
                   </g>
                   <g class="orderdp-badge badge-replaced" transform="translate(785, 400)" filter="url(#paper-shadow-soft)">
-                    <rect x="-190" y="-32" width="380" height="72" rx="4" fill="#e0ece8" stroke="#225b46" stroke-width="3.5" />
-                    <text x="0" y="-2" text-anchor="middle" fill="#163c2d" font-family="Nunito Sans, sans-serif" font-size="24.5" font-weight="700">Local rank replacement</text>
-                    <text x="0" y="25" text-anchor="middle" fill="#23533f" font-family="Nunito Sans, sans-serif" font-size="18.5" font-weight="700">Clean mid-rank retained · outlier damped</text>
-                  </g>
-                  <g class="orderdp-badge badge-damped" transform="translate(945, 514)" filter="url(#paper-shadow-soft)">
-                    <rect x="-102" y="-18" width="204" height="36" rx="4" fill="#f7e3de" stroke="#b84c3d" stroke-width="2.5" stroke-dasharray="6 4" />
-                    <text x="0" y="6" text-anchor="middle" fill="#8f3227" font-family="Nunito Sans, sans-serif" font-size="17.5" font-weight="700">Outlier damped</text>
+                    <rect x="-166" y="-32" width="332" height="72" rx="4" fill="#e0ece8" stroke="#225b46" stroke-width="3.5" />
+                    <text x="0" y="17" text-anchor="middle" fill="#163c2d" font-family="Nunito Sans, sans-serif" font-size="36" font-weight="700">Clean mid-rank</text>
                   </g>
                 </g>
 
@@ -846,11 +839,11 @@
         <!-- ==================== LEAFLAB ==================== -->
         <article class="project" id="leaflab" aria-labelledby="leaf-heading">
           <div class="project-art-rail">
-          <figure class="project-art" data-scene="leaflab" data-focus="none">
-            <div class="diorama-stage diorama-leaflab" role="group" aria-label="Interactive cut-paper concept illustration of a green leaf showing full image, local region crops, and information transfer">
+          <figure class="project-art" data-scene="leaflab" data-mode="aligned">
+            <div class="diorama-stage diorama-leaflab" role="img" aria-label="Interactive cut-paper concept illustration: a student model sees one whole leaf image while nine teacher targets, one per fixed grid site, are aligned, misplaced, borrowed from another image, or replaced by a class mean">
               <svg class="diorama-svg" viewBox="0 0 1120 700" width="1120" height="700" focusable="false">
                 <defs>
-                  <g id="leaflab-leaf-art">
+                  <g id="leaflab-leaf-own">
                     <!-- Petiole stem -->
                     <path d="M286,574 L388,492 L404,510 L304,594 Z" fill="#2c6b43" />
                     <!-- Serrated cut-paper leaf blade -->
@@ -871,85 +864,134 @@
                       <path d="M674,250 Q730,264 786,254" />
                     </g>
                   </g>
-                  <clipPath id="leaf-clip-0"><rect x="640" y="96" width="184" height="156" rx="4" /></clipPath>
-                  <clipPath id="leaf-clip-1"><rect x="462" y="256" width="192" height="160" rx="4" /></clipPath>
-                  <clipPath id="leaf-clip-2"><rect x="318" y="362" width="182" height="154" rx="4" /></clipPath>
+                  <g id="leaflab-leaf-donor">
+                    <!-- Petiole stem -->
+                    <path d="M286,574 L388,492 L404,510 L304,594 Z" fill="#76702f" />
+                    <!-- Serrated cut-paper leaf blade -->
+                    <path d="M366,514 C332,462 328,402 350,336 L364,344 C368,300 392,256 424,224 L434,234 C462,196 510,164 566,144 L568,158 C606,138 648,128 690,122 L688,136 C734,120 786,104 834,88 C822,140 812,196 794,252 L808,248 C796,294 778,338 756,374 L770,374 C748,414 718,450 684,480 L696,482 C656,518 606,544 552,558 L560,566 C486,576 418,560 366,514 Z" fill="#8a8a3c" />
+                    <!-- Subtle folded lower-half shade -->
+                    <path d="M376,506 C482,424 676,258 834,88 C822,140 812,196 794,252 L808,248 C796,294 778,338 756,374 L770,374 C748,414 718,450 684,480 L696,482 C656,518 606,544 552,558 L560,566 C486,576 418,560 376,506 Z" fill="#6c6a2b" opacity="0.55" />
+                    <!-- Raised paper midrib -->
+                    <path d="M300,582 Q550,376 824,96" fill="none" stroke="#b9b564" stroke-width="11" stroke-linecap="round" />
+                    <!-- Lateral cut-paper veins -->
+                    <g fill="none" stroke="#b9b564" stroke-width="5.5" stroke-linecap="round">
+                      <path d="M446,458 Q434,370 442,276" />
+                      <path d="M538,376 Q532,278 552,188" />
+                      <path d="M626,294 Q628,224 652,158" />
+                      <path d="M708,214 Q716,174 742,136" />
+                      <path d="M448,464 Q520,498 594,522" />
+                      <path d="M524,394 Q604,432 690,446" />
+                      <path d="M598,324 Q674,348 754,346" />
+                      <path d="M674,250 Q730,264 786,254" />
+                    </g>
+                  </g>
+                  <!-- 482-unit square photos; each regional crop is a half-size window into one of them -->
+                  <g id="leaflab-photo-own">
+                    <rect width="482" height="482" fill="#d7c09e" />
+                    <use href="#leaflab-leaf-own" transform="translate(-218 -39) scale(0.82)" />
+                  </g>
+                  <g id="leaflab-photo-donor">
+                    <rect width="482" height="482" fill="#c3d3d6" />
+                    <use href="#leaflab-leaf-donor" transform="translate(241 241) rotate(9) scale(-0.8 0.8) translate(-560 -341)" />
+                  </g>
+                  <g id="leaflab-photo-mean">
+                    <rect width="482" height="482" fill="#e6dfc8" />
+                    <use href="#leaflab-leaf-own" opacity="0.42" transform="translate(-218 -39) scale(0.82)" />
+                    <use href="#leaflab-leaf-donor" opacity="0.42" transform="translate(241 241) rotate(9) scale(-0.8 0.8) translate(-560 -341)" />
+                    <use href="#leaflab-leaf-own" opacity="0.3" transform="translate(241 241) rotate(48) scale(0.78) translate(-560 -341)" />
+                  </g>
                 </defs>
 
-                <!-- Warm kraft paper surface -->
-                <rect width="1120" height="700" fill="#d7c09e" />
+                <rect width="1120" height="700" fill="#e2d2b3" />
 
-                <!-- Concept flow ribbon (top-left) -->
-                <g class="leaf-flow-bar" transform="translate(42, 34)" filter="url(#paper-shadow-soft)">
-                  <rect x="0" y="0" width="528" height="58" rx="5" fill="#f4eddc" stroke="#b9ae95" stroke-width="2.5" />
-                  <text class="leaf-step leaf-step-full" x="22" y="37" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="24" font-weight="700">Full image</text>
-                  <text x="152" y="37" fill="#6f7460" font-family="Nunito Sans, sans-serif" font-size="24" font-weight="700">→</text>
-                  <text class="leaf-step leaf-step-crop" x="184" y="37" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="24" font-weight="700">Local crops</text>
-                  <text x="328" y="37" fill="#6f7460" font-family="Nunito Sans, sans-serif" font-size="24" font-weight="700">→</text>
-                  <text class="leaf-step leaf-step-xfer" x="360" y="37" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="24" font-weight="700">Transfer</text>
-                </g>
-
-                <!-- Main cut-paper leaf -->
-                <g class="leaflab-main-leaf" filter="url(#paper-shadow)">
-                  <use href="#leaflab-leaf-art" />
-                </g>
-
-                <!-- Hand-drawn dashed crop frames & hit targets -->
-                <g class="leaf-crop-frame" data-crop="0" tabindex="0" role="button" aria-label="Inspect tip venation local crop">
-                  <rect class="leaf-crop-rect" x="640" y="96" width="184" height="156" rx="4" fill="transparent" stroke="#f7eed3" stroke-width="5" stroke-dasharray="14 10" />
-                  <path class="leaf-crop-corners" d="M640,122 V96 H666 M798,96 H824 V122 M824,226 V252 H798 M666,252 H640 V226" fill="none" stroke="#f4cf64" stroke-width="7" stroke-linecap="round" />
-                </g>
-                <g class="leaf-crop-frame" data-crop="1" tabindex="0" role="button" aria-label="Inspect midrib and lateral veins local crop">
-                  <rect class="leaf-crop-rect" x="462" y="256" width="192" height="160" rx="4" fill="transparent" stroke="#f7eed3" stroke-width="5" stroke-dasharray="14 10" />
-                  <path class="leaf-crop-corners" d="M462,282 V256 H488 M628,256 H654 V282 M654,390 V416 H628 M488,416 H462 V390" fill="none" stroke="#f4cf64" stroke-width="7" stroke-linecap="round" />
-                </g>
-                <g class="leaf-crop-frame" data-crop="2" tabindex="0" role="button" aria-label="Inspect serrated margin local crop">
-                  <rect class="leaf-crop-rect" x="318" y="362" width="182" height="154" rx="4" fill="transparent" stroke="#f7eed3" stroke-width="5" stroke-dasharray="14 10" />
-                  <path class="leaf-crop-corners" d="M318,388 V362 H344 M474,362 H500 V388 M500,490 V516 H474 M344,516 H318 V490" fill="none" stroke="#f4cf64" stroke-width="7" stroke-linecap="round" />
-                </g>
-
-                <!-- Hand-drawn dashed transfer arcs pointing to Student target tag -->
-                <g class="leaf-transfer-layer" fill="none" stroke="#1b543f" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="14 11">
-                  <path class="leaf-arc" data-arc="0" d="M845,274 C916,354 928,452 908,542" />
-                  <path class="leaf-arc" data-arc="1" d="M674,438 C728,504 770,544 794,578" />
-                  <path class="leaf-arc" data-arc="2" d="M518,526 C606,592 706,608 784,598" />
-                </g>
-
-                <!-- Student target paper chip (bottom-right) -->
-                <g class="leaf-student-chip" transform="translate(784, 548)" filter="url(#paper-shadow)">
-                  <rect x="0" y="0" width="296" height="108" rx="5" fill="#f4eddc" stroke="#2f6b47" stroke-width="3.5" />
-                  <rect x="14" y="16" width="70" height="76" rx="3" fill="#d7c09e" />
-                  <path d="M26,78 C24,58 35,38 70,24 C63,58 46,75 26,78 Z" fill="#2f6f46" />
-                  <text x="98" y="48" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="25" font-weight="700">Single-image</text>
-                  <text x="98" y="79" fill="#335c42" font-family="Nunito Sans, sans-serif" font-size="22" font-weight="700">student view</text>
-                </g>
-
-                <!-- Lifted cut-paper local crop tiles (clipped live copies of the leaf!) -->
-                <g class="leaf-patch" data-patch="0">
-                  <g class="leaf-patch-inner" filter="url(#paper-shadow-lifted)">
-                    <rect x="626" y="82" width="212" height="214" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" />
-                    <rect x="640" y="96" width="184" height="156" rx="3" fill="#d7c09e" />
-                    <g clip-path="url(#leaf-clip-0)"><use href="#leaflab-leaf-art" /></g>
-                    <text x="732" y="282" text-anchor="middle" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="22" font-weight="700">Crop 1 · Tip</text>
+                <!-- Student side: one whole image with the nine fixed site centers -->
+                <g transform="translate(44 84)">
+                  <rect x="-12" y="-12" width="506" height="506" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" filter="url(#paper-shadow)" />
+                  <use href="#leaflab-photo-own" />
+                  <g fill="#f7eed3" stroke="#174332" stroke-width="3.5">
+                    <circle cx="120.5" cy="120.5" r="11" />
+                    <circle cx="241" cy="120.5" r="11" />
+                    <circle cx="361.5" cy="120.5" r="11" />
+                    <circle cx="120.5" cy="241" r="11" />
+                    <circle cx="241" cy="241" r="11" />
+                    <circle cx="361.5" cy="241" r="11" />
+                    <circle cx="120.5" cy="361.5" r="11" />
+                    <circle cx="241" cy="361.5" r="11" />
+                    <circle cx="361.5" cy="361.5" r="11" />
+                  </g>
+                  <!-- The traced crop, and the site that receives its target -->
+                  <g class="leaf-trace">
+                    <rect x="244" y="4" width="234" height="234" rx="4" fill="none" stroke="#f4cf64" stroke-width="8" stroke-dasharray="18 12" />
+                    <circle class="leaf-trace-site leaf-trace-aligned" cx="361.5" cy="120.5" r="17" fill="#f4cf64" stroke="#174332" stroke-width="4.5" />
+                    <circle class="leaf-trace-site leaf-trace-misplaced" cx="120.5" cy="361.5" r="17" fill="#f4cf64" stroke="#174332" stroke-width="4.5" />
                   </g>
                 </g>
 
-                <g class="leaf-patch" data-patch="1">
-                  <g class="leaf-patch-inner" filter="url(#paper-shadow-lifted)">
-                    <rect x="448" y="242" width="220" height="218" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" />
-                    <rect x="462" y="256" width="192" height="160" rx="3" fill="#d7c09e" />
-                    <g clip-path="url(#leaf-clip-1)"><use href="#leaflab-leaf-art" /></g>
-                    <text x="558" y="446" text-anchor="middle" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="22" font-weight="700">Crop 2 · Midrib</text>
+                <!-- Targets supervise the student -->
+                <path d="M590,325 H550 M564,309 L548,325 L564,341" fill="none" stroke="#1b543f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+
+                <!-- Teacher side: one target per site -->
+                <rect x="594" y="72" width="506" height="506" rx="5" fill="#cdb88f" />
+                <g class="leaf-tiles">
+                  <g class="leaf-tile" style="--x:606px;--y:84px;--mx:772px;--my:250px;--i:0">
+                    <rect class="leaf-tile-paper" x="-6" y="-6" width="162" height="162" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" filter="url(#paper-shadow-soft)" />
+                    <svg class="leaf-src leaf-src-own" width="150" height="150" viewBox="0 0 241 241"><use href="#leaflab-photo-own" /></svg>
+                    <svg class="leaf-src leaf-src-donor" width="150" height="150" viewBox="0 0 241 241"><use href="#leaflab-photo-donor" /></svg>
+                    <svg class="leaf-src leaf-src-mean" width="150" height="150" viewBox="0 0 482 482"><use href="#leaflab-photo-mean" /></svg>
+                  </g>
+                  <g class="leaf-tile" style="--x:772px;--y:84px;--mx:938px;--my:250px;--i:1">
+                    <rect class="leaf-tile-paper" x="-6" y="-6" width="162" height="162" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" filter="url(#paper-shadow-soft)" />
+                    <svg class="leaf-src leaf-src-own" width="150" height="150" viewBox="120.5 0 241 241"><use href="#leaflab-photo-own" /></svg>
+                    <svg class="leaf-src leaf-src-donor" width="150" height="150" viewBox="120.5 0 241 241"><use href="#leaflab-photo-donor" /></svg>
+                    <svg class="leaf-src leaf-src-mean" width="150" height="150" viewBox="0 0 482 482"><use href="#leaflab-photo-mean" /></svg>
+                  </g>
+                  <g class="leaf-tile" style="--x:606px;--y:250px;--mx:772px;--my:416px;--i:3">
+                    <rect class="leaf-tile-paper" x="-6" y="-6" width="162" height="162" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" filter="url(#paper-shadow-soft)" />
+                    <svg class="leaf-src leaf-src-own" width="150" height="150" viewBox="0 120.5 241 241"><use href="#leaflab-photo-own" /></svg>
+                    <svg class="leaf-src leaf-src-donor" width="150" height="150" viewBox="0 120.5 241 241"><use href="#leaflab-photo-donor" /></svg>
+                    <svg class="leaf-src leaf-src-mean" width="150" height="150" viewBox="0 0 482 482"><use href="#leaflab-photo-mean" /></svg>
+                  </g>
+                  <g class="leaf-tile" style="--x:772px;--y:250px;--mx:938px;--my:416px;--i:4">
+                    <rect class="leaf-tile-paper" x="-6" y="-6" width="162" height="162" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" filter="url(#paper-shadow-soft)" />
+                    <svg class="leaf-src leaf-src-own" width="150" height="150" viewBox="120.5 120.5 241 241"><use href="#leaflab-photo-own" /></svg>
+                    <svg class="leaf-src leaf-src-donor" width="150" height="150" viewBox="120.5 120.5 241 241"><use href="#leaflab-photo-donor" /></svg>
+                    <svg class="leaf-src leaf-src-mean" width="150" height="150" viewBox="0 0 482 482"><use href="#leaflab-photo-mean" /></svg>
+                  </g>
+                  <g class="leaf-tile" style="--x:938px;--y:250px;--mx:606px;--my:250px;--i:5">
+                    <rect class="leaf-tile-paper" x="-6" y="-6" width="162" height="162" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" filter="url(#paper-shadow-soft)" />
+                    <svg class="leaf-src leaf-src-own" width="150" height="150" viewBox="241 120.5 241 241"><use href="#leaflab-photo-own" /></svg>
+                    <svg class="leaf-src leaf-src-donor" width="150" height="150" viewBox="241 120.5 241 241"><use href="#leaflab-photo-donor" /></svg>
+                    <svg class="leaf-src leaf-src-mean" width="150" height="150" viewBox="0 0 482 482"><use href="#leaflab-photo-mean" /></svg>
+                  </g>
+                  <g class="leaf-tile" style="--x:606px;--y:416px;--mx:772px;--my:84px;--i:6">
+                    <rect class="leaf-tile-paper" x="-6" y="-6" width="162" height="162" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" filter="url(#paper-shadow-soft)" />
+                    <svg class="leaf-src leaf-src-own" width="150" height="150" viewBox="0 241 241 241"><use href="#leaflab-photo-own" /></svg>
+                    <svg class="leaf-src leaf-src-donor" width="150" height="150" viewBox="0 241 241 241"><use href="#leaflab-photo-donor" /></svg>
+                    <svg class="leaf-src leaf-src-mean" width="150" height="150" viewBox="0 0 482 482"><use href="#leaflab-photo-mean" /></svg>
+                  </g>
+                  <g class="leaf-tile" style="--x:772px;--y:416px;--mx:606px;--my:84px;--i:7">
+                    <rect class="leaf-tile-paper" x="-6" y="-6" width="162" height="162" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" filter="url(#paper-shadow-soft)" />
+                    <svg class="leaf-src leaf-src-own" width="150" height="150" viewBox="120.5 241 241 241"><use href="#leaflab-photo-own" /></svg>
+                    <svg class="leaf-src leaf-src-donor" width="150" height="150" viewBox="120.5 241 241 241"><use href="#leaflab-photo-donor" /></svg>
+                    <svg class="leaf-src leaf-src-mean" width="150" height="150" viewBox="0 0 482 482"><use href="#leaflab-photo-mean" /></svg>
+                  </g>
+                  <g class="leaf-tile" style="--x:938px;--y:416px;--mx:938px;--my:84px;--i:8">
+                    <rect class="leaf-tile-paper" x="-6" y="-6" width="162" height="162" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" filter="url(#paper-shadow-soft)" />
+                    <svg class="leaf-src leaf-src-own" width="150" height="150" viewBox="241 241 241 241"><use href="#leaflab-photo-own" /></svg>
+                    <svg class="leaf-src leaf-src-donor" width="150" height="150" viewBox="241 241 241 241"><use href="#leaflab-photo-donor" /></svg>
+                    <svg class="leaf-src leaf-src-mean" width="150" height="150" viewBox="0 0 482 482"><use href="#leaflab-photo-mean" /></svg>
+                  </g>
+                  <g class="leaf-tile leaf-tile-traced" style="--x:938px;--y:84px;--mx:606px;--my:416px;--i:2">
+                    <rect class="leaf-tile-paper" x="-6" y="-6" width="162" height="162" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" filter="url(#paper-shadow-soft)" />
+                    <svg class="leaf-src leaf-src-own" width="150" height="150" viewBox="241 0 241 241"><use href="#leaflab-photo-own" /></svg>
+                    <svg class="leaf-src leaf-src-donor" width="150" height="150" viewBox="241 0 241 241"><use href="#leaflab-photo-donor" /></svg>
+                    <svg class="leaf-src leaf-src-mean" width="150" height="150" viewBox="0 0 482 482"><use href="#leaflab-photo-mean" /></svg>
                   </g>
                 </g>
 
-                <g class="leaf-patch" data-patch="2">
-                  <g class="leaf-patch-inner" filter="url(#paper-shadow-lifted)">
-                    <rect x="304" y="348" width="210" height="212" rx="5" fill="#faf5e8" stroke="#c8bfa8" stroke-width="2.5" />
-                    <rect x="318" y="362" width="182" height="154" rx="3" fill="#d7c09e" />
-                    <g clip-path="url(#leaf-clip-2)"><use href="#leaflab-leaf-art" /></g>
-                    <text x="409" y="546" text-anchor="middle" fill="#174332" font-family="Nunito Sans, sans-serif" font-size="22" font-weight="700">Crop 3 · Margin</text>
-                  </g>
+                <g fill="#174332" font-family="Nunito Sans, sans-serif" font-size="36" font-weight="700" text-anchor="middle">
+                  <text x="285" y="640">Student: whole image</text>
+                  <text x="847" y="640">Teacher: nine targets</text>
                 </g>
 
                 <!-- Paper fiber texture multiply pass -->
@@ -958,10 +1000,11 @@
             </div>
             <figcaption class="diorama-caption">
               <span class="caption-label">Concept illustration</span>
-              <div class="diorama-controls" role="group" aria-label="LeafLab crop inspection controls">
-                <button class="scene-btn" type="button" data-leaf-crop="0" aria-pressed="false">Tip</button>
-                <button class="scene-btn" type="button" data-leaf-crop="1" aria-pressed="false">Midrib</button>
-                <button class="scene-btn" type="button" data-leaf-crop="2" aria-pressed="false">Margin</button>
+              <div class="diorama-controls" role="group" aria-label="LeafLab teacher target controls">
+                <button class="scene-btn" type="button" data-leaf-mode="aligned" aria-pressed="true">Aligned</button>
+                <button class="scene-btn" type="button" data-leaf-mode="misplaced" aria-pressed="false">Misplaced</button>
+                <button class="scene-btn" type="button" data-leaf-mode="donor" aria-pressed="false">Another image</button>
+                <button class="scene-btn" type="button" data-leaf-mode="mean" aria-pressed="false">Class mean</button>
                 <button class="scene-btn" type="button" data-leaf-replay>Replay</button>
               </div>
               <span class="scene-status sr-only" role="status" aria-live="polite"></span>
@@ -978,8 +1021,8 @@
           </header>
 
           <div class="project-body">
-            <p class="project-purpose">Fine-grained recognition means telling apart closely related categories, such as flower species, bird species or aircraft variants. LeafLab studies how a large “teacher” model can train a compact “student” model by also showing it close-up crops of each image, and asks what the student actually learns from those crops and when the extra guidance stops helping.</p>
-            <p class="project-contribution"><strong>My contribution.</strong> I designed and built the training frameworks, planned and ran a controlled comparison of 565 models on flower, bird and aircraft datasets, fixing the comparisons in advance before opening the test sets, and built an app for inspecting individual predictions.</p>
+            <p class="project-purpose">Fine-grained recognition means telling apart closely related categories, such as bird species, aircraft variants, car models or flower species. LeafLab studies how a large “teacher” model can train a compact “student” model by also showing it fixed-grid crops of each image, using controlled target substitutions to ask what actually drives the gains and when crop-level guidance stops helping.</p>
+            <p class="project-contribution"><strong>My contribution.</strong> I designed and built the distillation frameworks, planned and ran a controlled evaluation of 1,105 locked checkpoints across bird, aircraft and car benchmarks, fixing each study’s comparisons before making its new test predictions. I also completed the Flowers-102 multi-view study and built an app for inspecting individual predictions.</p>
             <p class="result-context">Results will be shared after publication.</p>
             <ul class="tech-list" aria-label="Technologies and methods">
               <li>Knowledge distillation</li>
@@ -994,16 +1037,21 @@
             <div class="details-content">
               <div class="detail-group">
                 <h4>Research question and study design</h4>
-                <p>The study covers multi-view and crop-level regional knowledge distillation for compact fine-grained image recognition, asking what crop supervision transfers to single-image students and when it does not. I designed and implemented the multi-view and regional distillation frameworks, and pre-registered and ran the 565-model controlled evaluation across Flowers-102, CUB-200 and FGVC-Aircraft.</p>
-                <p>Conditions share matched training budgets and run with 5 seeds. The 125 paired contrasts were registered before a one-shot unlock of the official CUB-200 (5,794 images) and FGVC-Aircraft (3,333 images) test sets, and are reported with 20,000 stratified paired bootstrap resamples.</p>
+                <p>The empirical study examines fixed-grid crop distillation for compact single-image fine-grained recognition, asking what crop supervision transfers to single-image students and when it does not. I designed and implemented the multi-view and regional distillation frameworks, and evaluated <strong>1,105 locked checkpoints</strong> across CUB-200, FGVC-Aircraft and Stanford Cars: a 565-model pre-registered study, a 165-model Stage-2 suite of target substitutions, Swin-T checks and a one-shot Stanford Cars blind benchmark, and 375 follow-up models covering matched calibration, alternative targets and nearby training recipes.</p>
+                <p>Conditions share matched training budgets and run with 5 seeds. The 125 Stage-1 paired contrasts were registered before a one-shot unlock of the official CUB-200 (5,794 images) and FGVC-Aircraft (3,333 images) test sets, and Stage-2 locked eight methods on development splits before a one-shot evaluation on the Stanford Cars test set (8,041 images). The follow-up studies were designed after earlier results were known, and each fixed its comparisons and checkpoint choices before making new test predictions. Comparisons use 20,000 stratified paired bootstrap resamples. From Stage 2 onward, the primary tests use Benjamini–Hochberg correction within each test family.</p>
               </div>
               <div class="detail-group">
                 <h4>Controls that separate mechanisms</h4>
-                <p>Fixed-mismatch and same-class cross-image donor controls test whether regional supervision depends on position-matched signals or acts as general soft-target regularization. Single-image MobileNetV3-Large and EfficientNet-B0 students are compared with a 10-view MobileNetV3-Small at matched MACs.</p>
+                <p>Controlled target substitutions—fixed-mismatch, same-class cross-image donor, cross-fold class-mean (<code>ClassMean</code>), label-smoothing and swapped local-temperature targets—separate position-matched regional signals from class-conditional soft-target regularization across CNN and Swin-T students. Single-image MobileNetV3-Large and EfficientNet-B0 students are also compared with a 10-view MobileNetV3-Small at matched MACs and end-to-end latency.</p>
+              </div>
+              <div class="detail-group">
+                <h4>Follow-up controls and audits</h4>
+                <p>Further controls give the global baseline and the regional student the same calibrated global teacher, repeat one global prediction at all nine crop sites, permute or flatten the class-mean targets, and swap the center-crop teacher view for the full frame.</p>
+                <p>Two paired audits then test how far the comparisons depend on the setup. The target audit repeats the substitutions with correctness-based regional weights, switches crop temperature and regional weight one at a time, and redraws the target assignments for each seed. The local recipe audit moves crop temperature or regional weight around its original value and sharpens class-mean targets to match the entropy of single-image targets.</p>
               </div>
               <div class="detail-group">
                 <h4>BatchNorm during crop replay</h4>
-                <p>I examined how BatchNorm statistics behave when crops are replayed during distillation. Under full fine-tuning, crop forwards in eval mode use whole-image running BatchNorm statistics while backbone weights change. The study compares computing batch statistics during crop forwards (<code>crop_bn_batch</code>) with post-hoc BN recalibration.</p>
+                <p>I examined how BatchNorm statistics behave when crops are replayed during distillation. Under full fine-tuning, crop forwards in eval mode use whole-image running BatchNorm statistics while backbone weights change, whereas letting crops update those statistics mixes crop and whole-image inputs. The study compares computing batch statistics during crop forwards (<code>crop_bn_batch</code>) with direct BN updates, post-hoc BN recalibration and a BN-free Swin-T student.</p>
               </div>
               <div class="detail-group">
                 <h4>Teacher boundaries</h4>
@@ -1048,8 +1096,8 @@
                   <rect x="148" y="142" width="54" height="110" rx="5" fill="#3a684b" />
                   <rect x="148" y="142" width="16" height="110" rx="3" fill="#2d553c" />
                   <rect x="218" y="218" width="32" height="52" rx="3" fill="#ddd2ba" />
-                  <circle cx="348" cy="148" r="14" fill="#9c7e58" />
-                  <path d="M348,148 L330,122 L348,136 L362,118 L356,144 L374,132 L352,152 Z" fill="#2f6642" />
+                  <circle cx="348" cy="256" r="14" fill="#9c7e58" />
+                  <path d="M348,256 L330,230 L348,244 L362,226 L356,252 L374,240 L352,260 Z" fill="#2f6642" />
 
                   <!-- Bedroom (top-center): bed + pillows + round rug + plant -->
                   <rect x="514" y="114" width="92" height="128" rx="4" fill="#5e8d6c" />
@@ -1118,21 +1166,21 @@
 
                 <!-- Cut-paper room name stamps (positioned clear of furniture, pins, and doorway routes) -->
                 <g class="wf-room-labels" aria-hidden="true">
-                  <g class="wf-room-stamp" data-wf-stamp="lounge" transform="translate(262, 128)" filter="url(#paper-shadow-soft)">
-                    <rect x="-48" y="-17" width="96" height="30" rx="3" fill="#faf5e8" fill-opacity="0.92" stroke="#5d7553" stroke-width="1.8" />
-                    <text x="0" y="4" text-anchor="middle" fill="#1b4332" font-family="Nunito Sans, sans-serif" font-size="18.5" font-weight="700">Lounge</text>
+                  <g class="wf-room-stamp" data-wf-stamp="lounge" transform="translate(290, 130)" filter="url(#paper-shadow-soft)">
+                    <rect x="-68" y="-23" width="136" height="46" rx="3" fill="#faf5e8" fill-opacity="0.92" stroke="#5d7553" stroke-width="1.8" />
+                    <text x="0" y="12" text-anchor="middle" fill="#1b4332" font-family="Nunito Sans, sans-serif" font-size="34" font-weight="700">Lounge</text>
                   </g>
-                  <g class="wf-room-stamp" data-wf-stamp="study" transform="translate(792, 266)" filter="url(#paper-shadow-soft)">
-                    <rect x="-44" y="-17" width="88" height="30" rx="3" fill="#faf5e8" fill-opacity="0.92" stroke="#5d7553" stroke-width="1.8" />
-                    <text x="0" y="4" text-anchor="middle" fill="#1b4332" font-family="Nunito Sans, sans-serif" font-size="18.5" font-weight="700">Study</text>
+                  <g class="wf-room-stamp" data-wf-stamp="study" transform="translate(793, 250)" filter="url(#paper-shadow-soft)">
+                    <rect x="-54" y="-23" width="108" height="46" rx="3" fill="#faf5e8" fill-opacity="0.92" stroke="#5d7553" stroke-width="1.8" />
+                    <text x="0" y="12" text-anchor="middle" fill="#1b4332" font-family="Nunito Sans, sans-serif" font-size="34" font-weight="700">Study</text>
                   </g>
-                  <g class="wf-room-stamp wf-room-stamp-start" transform="translate(328, 570)" filter="url(#paper-shadow-soft)">
-                    <rect x="-44" y="-17" width="88" height="30" rx="3" fill="#e6eef7" fill-opacity="0.94" stroke="#3267a8" stroke-width="1.8" />
-                    <text x="0" y="4" text-anchor="middle" fill="#1a3d66" font-family="Nunito Sans, sans-serif" font-size="18" font-weight="700">Lobby</text>
+                  <g class="wf-room-stamp wf-room-stamp-start" transform="translate(328, 569)" filter="url(#paper-shadow-soft)">
+                    <rect x="-56" y="-23" width="112" height="46" rx="3" fill="#e6eef7" fill-opacity="0.94" stroke="#3267a8" stroke-width="1.8" />
+                    <text x="0" y="12" text-anchor="middle" fill="#1a3d66" font-family="Nunito Sans, sans-serif" font-size="34" font-weight="700">Lobby</text>
                   </g>
-                  <g class="wf-room-stamp" data-wf-stamp="reading" transform="translate(796, 438)" filter="url(#paper-shadow-soft)">
-                    <rect x="-52" y="-17" width="104" height="30" rx="3" fill="#faf5e8" fill-opacity="0.92" stroke="#52748b" stroke-width="1.8" />
-                    <text x="0" y="4" text-anchor="middle" fill="#1b4332" font-family="Nunito Sans, sans-serif" font-size="18.5" font-weight="700">Reading</text>
+                  <g class="wf-room-stamp" data-wf-stamp="reading" transform="translate(908, 571)" filter="url(#paper-shadow-soft)">
+                    <rect x="-70" y="-23" width="140" height="46" rx="3" fill="#faf5e8" fill-opacity="0.92" stroke="#52748b" stroke-width="1.8" />
+                    <text x="0" y="12" text-anchor="middle" fill="#1b4332" font-family="Nunito Sans, sans-serif" font-size="34" font-weight="700">Reading</text>
                   </g>
                 </g>
 
@@ -1279,7 +1327,7 @@
                     <span class="metric-values"><strong>37/40 (92.5%)</strong> correct refusals · <strong>4/80 (5.0%)</strong> false refusals</span>
                   </div>
                   <div class="metric-track" aria-hidden="true">
-                    <span class="metric-fill" style="--from: 0.5; --to: 0.925"></span>
+                    <span class="metric-fill" style="--from: 0; --to: 0.925"></span>
                   </div>
                 </li>
               </ul>
@@ -1378,6 +1426,7 @@
         <div class="contact-socials">
           <a href="https://github.com/snode11" target="_blank" rel="noopener noreferrer">GitHub <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
           <a href="https://www.linkedin.com/in/yichen-wu-0a6ba028a/" target="_blank" rel="noopener noreferrer">LinkedIn <img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+          <a href="mailto:easonwoo2005@hotmail.com?subject=CV%20request">CV (on request)</a>
         </div>
       </section>
 
