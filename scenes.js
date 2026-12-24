@@ -615,7 +615,6 @@
     let animRaf = 0;
     let settleTimer = 0;
     let autoPlayed = false;
-    let inView = false;
     const PAPER_SETTLE_MS = 560; // the sheet's own drop-in (--dur-settle)
 
     function syncDestinationUI(destKey, arrived) {
@@ -788,8 +787,7 @@
     if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver(entries => {
         for (const entry of entries) {
-          inView = entry.isIntersecting;
-          if (inView) {
+          if (entry.isIntersecting) {
             if (!autoPlayed && !motion.isAmbientDisabled()) {
               autoPlayed = true;
               hideRoute();

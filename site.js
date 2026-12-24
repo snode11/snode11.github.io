@@ -666,7 +666,6 @@
     const viewerCaption = imageViewer.querySelector('#image-viewer-caption');
     const viewerHelp = imageViewer.querySelector('#image-viewer-help');
     const viewerOriginalLinks = [...imageViewer.querySelectorAll('.image-viewer-original')];
-    const viewerOriginalLabels = [...imageViewer.querySelectorAll('.image-viewer-original-label')];
     const viewerSize = imageViewer.querySelector('.image-viewer-size');
     const viewerViewport = imageViewer.querySelector('.image-viewer-viewport');
     const viewerNav = imageViewer.querySelector('.image-viewer-nav');
@@ -679,7 +678,6 @@
 
     let triggerLink = null;
     let currentIndex = 0;
-    let currentKind = 'screenshot';
     let currentFullSrc = '';
     let pendingZoomRequest = null;
 
@@ -734,23 +732,6 @@
         setMoreOpen(false);
       }
     });
-
-    function mediaTerms() {
-      if (currentKind === 'figure') {
-        return {
-          noun: 'figure',
-          originalLabel: 'Open original figure',
-          previewLabel: 'Figure preview',
-          actualLabel: 'Zoomed figure. Drag to pan or tap Fit to screen.',
-        };
-      }
-      return {
-        noun: 'screenshot',
-        originalLabel: 'Open original image',
-        previewLabel: 'Screenshot preview',
-        actualLabel: 'Zoomed screenshot. Drag to pan or tap Fit to screen.',
-      };
-    }
 
     function preloadAdjacent(index) {
       const total = screenshotLinks.length;
@@ -828,10 +809,9 @@
       if (viewerImage.src === currentFullSrc && viewerImage.naturalWidth > 0 && viewerImage.naturalHeight > 0) {
         return { nw: viewerImage.naturalWidth, nh: viewerImage.naturalHeight };
       }
-      const link = screenshotLinks[currentIndex];
-      const thumb = link?.querySelector('img');
-      const attrW = Number(link?.dataset.naturalWidth || thumb?.getAttribute('width')) || 0;
-      const attrH = Number(link?.dataset.naturalHeight || thumb?.getAttribute('height')) || 0;
+      const thumb = screenshotLinks[currentIndex]?.querySelector('img');
+      const attrW = Number(thumb?.getAttribute('width')) || 0;
+      const attrH = Number(thumb?.getAttribute('height')) || 0;
       if (attrW > 0 && attrH > 0) return { nw: attrW, nh: attrH };
       return {
         nw: viewerImage.naturalWidth || 1600,
@@ -890,10 +870,11 @@
         : `translate3d(${panX.toFixed(2)}px, ${panY.toFixed(2)}px, 0) scale(${scale.toFixed(6)})`;
 
       imageViewer.classList.toggle('is-actual-size', zoomed);
-      const terms = mediaTerms();
       viewerSize.textContent = zoomed ? 'Fit to screen' : 'Actual size';
       viewerSize.setAttribute('aria-pressed', String(zoomed));
-      viewerViewport.setAttribute('aria-label', zoomed ? terms.actualLabel : terms.previewLabel);
+      viewerViewport.setAttribute('aria-label', zoomed
+        ? 'Zoomed screenshot. Drag to pan or tap Fit to screen.'
+        : 'Screenshot preview');
     }
 
     function fitHelpMessage() {
@@ -922,8 +903,6 @@
     }
 
     function zoomToPoint(targetScale, clientX, clientY, animate = true) {
-      let base = getBaseImageRect();
-      let vpRect = viewerViewport.getBoundingClientRect();
       let actualScale = getActualScale();
       const clampedScale = resolveTargetScale(targetScale);
       if (clampedScale <= ZOOM_EPS) {
@@ -933,12 +912,11 @@
       }
       const prevScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
       isActualSizeMode = targetScale === 'actual' || Math.abs(clampedScale - actualScale) <= 0.005;
-      const terms = mediaTerms();
       const provisionalPct = Math.round((isActualSizeMode ? actualScale : clampedScale) * 100);
-      viewerHelp.textContent = `Zoomed (${provisionalPct}%). Drag to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
+      viewerHelp.textContent = `Zoomed (${provisionalPct}%). Drag to pan across the screenshot; click or choose Fit to screen to reset.`;
 
-      base = getBaseImageRect();
-      vpRect = viewerViewport.getBoundingClientRect();
+      const base = getBaseImageRect();
+      const vpRect = viewerViewport.getBoundingClientRect();
       actualScale = getActualScale();
       const nextScale = isActualSizeMode
         ? actualScale
@@ -959,18 +937,17 @@
       } else {
         scale = nextScale;
       }
-      viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
+      viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag to pan across the screenshot; click or choose Fit to screen to reset.`;
       applyTransform(animate);
     }
 
     function ensureFullResForZoom(targetScale, clientX, clientY) {
       if (currentFullSrc && viewerImage.src !== currentFullSrc) {
         cancelBackgroundUpgrade();
-        const terms = mediaTerms();
         pendingZoomRequest = { targetScale, clientX, clientY };
         viewerSize.disabled = true;
         viewerViewport.setAttribute('aria-busy', 'true');
-        viewerHelp.textContent = `Loading full-resolution ${terms.noun}…`;
+        viewerHelp.textContent = 'Loading full-resolution screenshot…';
         setViewerImageSrc(currentFullSrc);
         if (viewerImage.complete && viewerImage.naturalWidth) showLoadedImage();
       } else {
@@ -1007,8 +984,7 @@
         }
         applyTransform(false);
         if (scale > ZOOM_EPS) {
-          const terms = mediaTerms();
-          viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag or two-finger scroll to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
+          viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag or two-finger scroll to pan across the screenshot; click or choose Fit to screen to reset.`;
         } else {
           viewerHelp.textContent = fitHelpMessage();
         }
@@ -1019,8 +995,7 @@
       }
       applyTransform(false);
       if (scale > ZOOM_EPS) {
-        const terms = mediaTerms();
-        viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag or two-finger scroll to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
+        viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag or two-finger scroll to pan across the screenshot; click or choose Fit to screen to reset.`;
       } else {
         viewerHelp.textContent = fitHelpMessage();
       }
@@ -1030,13 +1005,11 @@
       const total = screenshotLinks.length;
       currentIndex = ((index % total) + total) % total;
       const link = screenshotLinks[currentIndex];
-      currentKind = link.dataset.mediaKind === 'figure' ? 'figure' : 'screenshot';
       currentFullSrc = link.href;
       pendingZoomRequest = null;
       cancelBackgroundUpgrade();
       lastValidBase = { w: 0, h: 0, vw: 0, vh: 0 };
       setMoreOpen(false);
-      const terms = mediaTerms();
       const previewSrc = link.dataset.preview
         ? new URL(link.dataset.preview, document.baseURI).href
         : currentFullSrc;
@@ -1049,16 +1022,16 @@
         viewerImage.hidden = true;
       }
       viewerViewport.setAttribute('aria-busy', 'true');
-      viewerHelp.textContent = `Loading ${terms.noun}…`;
-      viewerImage.alt = link.dataset.alt || link.querySelector('img')?.alt || link.dataset.title || '';
+      viewerHelp.textContent = 'Loading screenshot…';
+      viewerImage.alt = link.querySelector('img')?.alt || link.dataset.title || '';
       setViewerImageSrc(previewSrc);
       if (!viewerViewport.contains(viewerImage)) viewerViewport.replaceChildren(viewerImage);
       viewerTitle.textContent = link.dataset.title || 'Application screenshot';
       const figure = link.closest('figure');
-      viewerCaption.textContent = link.dataset.caption
-        || (figure ? [...figure.querySelectorAll('figcaption p')].map(p => p.textContent.trim()).join(' ') : '');
+      viewerCaption.textContent = figure
+        ? [...figure.querySelectorAll('figcaption p')].map(p => p.textContent.trim()).join(' ')
+        : '';
       for (const orig of viewerOriginalLinks) orig.href = currentFullSrc;
-      for (const lbl of viewerOriginalLabels) lbl.textContent = terms.originalLabel;
       if (viewerCount) viewerCount.textContent = `${currentIndex + 1} / ${total}`;
       viewerChipBtns.forEach((chip, idx) => {
         if (idx === currentIndex) chip.setAttribute('aria-current', 'true');
@@ -1070,13 +1043,12 @@
     viewerImage.addEventListener('load', showLoadedImage);
     viewerImage.addEventListener('error', () => {
       if (!imageViewer.open) return;
-      const terms = mediaTerms();
       pendingZoomRequest = null;
       cancelBackgroundUpgrade();
       viewerImage.hidden = true;
       viewerSize.disabled = true;
       viewerViewport.setAttribute('aria-busy', 'false');
-      viewerHelp.textContent = `The preview could not load. Use ${terms.originalLabel} to view the ${terms.noun}.`;
+      viewerHelp.textContent = 'The preview could not load. Use Open original image to view the screenshot.';
     });
 
     viewerSize.addEventListener('click', () => {
@@ -1490,8 +1462,7 @@
         }
         scale = nextActual;
         applyTransform(false);
-        const terms = mediaTerms();
-        viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
+        viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag to pan across the screenshot; click or choose Fit to screen to reset.`;
         return;
       }
       if (scale > ZOOM_EPS) {
@@ -1512,8 +1483,7 @@
           isActualSizeMode = Math.abs(scale - nextActual) <= 0.005;
         }
         applyTransform(false);
-        const terms = mediaTerms();
-        viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag to pan across the ${terms.noun}; click or choose Fit to screen to reset.`;
+        viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag to pan across the screenshot; click or choose Fit to screen to reset.`;
         return;
       }
       const base = getBaseImageRect();
@@ -1677,7 +1647,7 @@
 
   // ==================== HAND-DRAWN SVG ARRIVAL MARK ON IN-PAGE JUMPS ====================
   function markArrival(hash) {
-    if (reducedMotion.matches || isAmbientDisabled() || !hash || hash === '#top' || hash === '#main') return;
+    if (isAmbientDisabled() || !hash || hash === '#top' || hash === '#main') return;
     const target = document.querySelector(hash);
     if (!target) return;
     const heading = target.matches('h2, h3') ? target : target.querySelector('h2, h3');
