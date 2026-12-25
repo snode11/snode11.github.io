@@ -4,7 +4,8 @@
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const narrowScreen = window.matchMedia('(max-width: 900px)');
+  // Same condition as the compact layout in styles.css: a narrow window, or one too short for the sidebar.
+  const compactLayout = window.matchMedia('(max-width: 56.25em), (max-height: 35em)');
 
   // ==================== SHARED MOTION CONTROLLER ====================
   const motionListeners = new Set();
@@ -101,7 +102,7 @@
 
   function syncProjectIndexSlider(activeLink) {
     if (!projectIndexSlider) return;
-    if (!activeLink || narrowScreen.matches) {
+    if (!activeLink || compactLayout.matches) {
       projectIndexSlider.style.opacity = '0';
       sliderVisible = false;
       return;
@@ -166,6 +167,46 @@
         readingProjectsToggle.focus();
       }
     });
+  }
+
+  // ==================== READING BAR TUCK ====================
+  // The bottom reading bar covers part of a small screen, so it can slide out of the way while
+  // someone reads on and come back when they need it.
+  let lastTuckY = window.scrollY;
+  let scrollTravel = 0;
+
+  // Decides whether the bar should be tucked away. Called on scroll while the bar is in use.
+  //   travel      px moved in the current direction since the last turn (down > 0, up < 0)
+  //   remaining   px left to the end of the page
+  //   viewHeight  window height in px
+  //   tucked      whether the bar is tucked right now
+  // Returns true to tuck the bar and false to show it.
+  function shouldTuckReadingBar({ travel, remaining, viewHeight, tucked }) {
+    // Near the end of the page the reader is choosing where to go next.
+    if (remaining < viewHeight * 0.5) return false;
+    // A deliberate scroll down tucks the bar; a shorter scroll up brings it back.
+    if (travel > 48) return true;
+    if (travel < -24) return false;
+    return tucked;
+  }
+
+  function updateReadingBarTuck() {
+    if (!readingNavigation) return;
+    const y = Math.max(0, window.scrollY);
+    const delta = y - lastTuckY;
+    lastTuckY = y;
+    if (delta !== 0) scrollTravel = Math.sign(delta) === Math.sign(scrollTravel) ? scrollTravel + delta : delta;
+    // Never hide the bar while its project drawer is open or keyboard focus is inside it.
+    const inUse = readingNavigation.hidden
+      || readingProjectsDrawer?.hidden === false
+      || readingNavigation.querySelector(':focus-visible') !== null;
+    const tuck = !inUse && shouldTuckReadingBar({
+      travel: scrollTravel,
+      remaining: document.documentElement.scrollHeight - window.innerHeight - y,
+      viewHeight: window.innerHeight,
+      tucked: readingNavigation.classList.contains('is-tucked'),
+    });
+    readingNavigation.classList.toggle('is-tucked', tuck);
   }
 
   const sectionSpyThresholds = new Map();
@@ -240,7 +281,7 @@
       const projRect = projectsSection.getBoundingClientRect();
       const projThreshold = getSectionSpyThreshold(projectsSection);
       // On desktop the active tape stays until the pinned index itself has scrolled out.
-      const trackEdge = projectIndex && !narrowScreen.matches
+      const trackEdge = projectIndex && !compactLayout.matches
         ? Math.max(0, projectIndex.getBoundingClientRect().bottom)
         : projThreshold;
       const inProjects = projRect.top <= projThreshold && projRect.bottom > trackEdge;
@@ -253,7 +294,7 @@
           if (target.getBoundingClientRect().top <= projectSpyLine) activeProjectId = target.id;
         }
       }
-      if (projectIndex && !narrowScreen.matches) {
+      if (projectIndex && !compactLayout.matches) {
         // Keep the paper backing for as long as the bar is pinned; the sticky container
         // pushes it out together with its background at the end of Selected work.
         const stuck = projectIndex.getBoundingClientRect().top <= 34 && projRect.bottom > 0;
@@ -288,9 +329,10 @@
     }
 
     if (readingNavigation && navigation) {
-      const shouldHide = !narrowScreen.matches || navigation.getBoundingClientRect().bottom >= 0;
+      const shouldHide = !compactLayout.matches || navigation.getBoundingClientRect().bottom >= 0;
       readingNavigation.hidden = shouldHide;
       if (shouldHide) setDrawerOpen(false);
+      updateReadingBarTuck();
     }
   }
 
@@ -477,7 +519,7 @@
 
     function tickParallax(now) {
       parallaxRaf = 0;
-      if (isMotionPaused() || !finePointer.matches || narrowScreen.matches) {
+      if (isMotionPaused() || !finePointer.matches || compactLayout.matches) {
         curX = 0;
         curY = 0;
         parallaxTime = 0;
@@ -503,13 +545,13 @@
     }
 
     function requestParallax() {
-      if (!parallaxRaf && !isMotionPaused() && finePointer.matches && !narrowScreen.matches) {
+      if (!parallaxRaf && !isMotionPaused() && finePointer.matches && !compactLayout.matches) {
         parallaxRaf = requestAnimationFrame(tickParallax);
       }
     }
 
     window.addEventListener('pointermove', event => {
-      if (isMotionPaused() || !finePointer.matches || narrowScreen.matches) return;
+      if (isMotionPaused() || !finePointer.matches || compactLayout.matches) return;
       targetX = ((event.clientX / Math.max(1, window.innerWidth)) - 0.5) * 2;
       targetY = ((event.clientY / Math.max(1, window.innerHeight)) - 0.5) * 2;
       requestParallax();
@@ -649,7 +691,7 @@
       const now = performance.now();
       if (now - lastSnowTime < SNOW_COOLDOWN) return;
       lastSnowTime = now;
-      spawnSnowflakes(narrowScreen.matches ? 10 : 15, 1);
+      spawnSnowflakes(compactLayout.matches ? 10 : 15, 1);
     });
   }
 
