@@ -27,7 +27,7 @@
   --paper-max: 73.75rem;
   --scroll-pad-top: 76px;
   /* Nothing is pinned above a main section, so it lands just below the frame; items inside
-     Selected work also clear the pinned project index. */
+     Selected work also clear the pinned project index, measured on #projects. */
   --section-scroll-margin: -28px;
   --project-scroll-margin: 98px;
 
@@ -461,6 +461,7 @@ html[data-time-of-day="night"] .sky-tod-icon .tod-glyph-moon { display: inline; 
   text-underline-offset: 5px;
 }
 .nav-tab:hover {
+  color: #162c24; /* outranks the global a:hover ink */
   transform: rotate(.45deg) translateY(-1px);
   filter: brightness(1.05) drop-shadow(3px 7px 6px #072f2775);
 }
@@ -620,6 +621,12 @@ main::before {
   pointer-events: none;
 }
 
+/* A project lands 24px below the pinned index: its pin offset (frame + 4px) + its rendered height
+   (published on #projects by site.js) + the gap, less the root scroll padding. The fallback allows
+   for an index wrapped to two rows. */
+#projects {
+  --project-scroll-margin: calc(var(--frame) + 4px + var(--project-index-h, 92px) + 24px - var(--scroll-pad-top));
+}
 section { scroll-margin-top: var(--project-scroll-margin); }
 .content-section { scroll-margin-top: var(--section-scroll-margin); }
 article.project { scroll-margin-top: var(--project-scroll-margin); }
@@ -2096,6 +2103,7 @@ html[data-motion="paused"] .board-layer {
    Keep this query identical to `compactLayout` in site.js. */
 @media (max-width: 56.25em), (max-height: 35em) {
   :root { --frame: 12px; --scroll-pad-top: 20px; --section-scroll-margin: 4px; --project-scroll-margin: 14px; }
+  #projects { --project-scroll-margin: 14px; } /* the index is not pinned here */
   html { scroll-padding-top: var(--scroll-pad-top); scroll-padding-bottom: 104px; }
   .site-layout {
     display: block;
@@ -2168,7 +2176,13 @@ html[data-motion="paused"] .board-layer {
     visibility: hidden;
     transition: transform var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow);
   }
+  /* Sits inside the bar, right after its toggle, so Tab moves from Projects into the open menu;
+     positioned 6px above the bar and flush with its outer edges. */
   .reading-projects-drawer {
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    bottom: calc(100% + 7px);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
@@ -2204,6 +2218,7 @@ html[data-motion="paused"] .board-layer {
   }
 
   .reading-nav-bar {
+    position: relative;
     display: flex;
     align-items: stretch;
     justify-content: space-between;
@@ -2214,7 +2229,7 @@ html[data-motion="paused"] .board-layer {
     border-radius: 3px 1px 4px 2px;
     box-shadow: 1px 3px 8px #042d2538;
   }
-  .reading-nav-bar a,
+  .reading-nav-bar > a,
   .reading-projects-toggle {
     flex: 1 1 auto;
     display: flex;
@@ -2234,7 +2249,7 @@ html[data-motion="paused"] .board-layer {
     text-decoration: none;
   }
   .reading-nav-bar .ui-icon { width: 14px; height: 14px; margin-left: 2px; vertical-align: -2px; }
-  .reading-nav-bar a[aria-current],
+  .reading-nav-bar > a[aria-current],
   .reading-projects-toggle[aria-current],
   .reading-projects-toggle[aria-expanded="true"] {
     background: var(--yellow);
@@ -2386,7 +2401,7 @@ html[data-motion="paused"] .board-layer {
   .email-link { font-size: 0.9375rem; min-height: 44px; display: inline-flex; align-items: center; }
   .has-reading-nav .copy-email-btn, .has-reading-nav .details-collapse { min-height: 44px; }
   .profile-links a { min-height: 44px; }
-  .reading-nav-bar a, .reading-projects-toggle { padding: 7px 4px; font-size: 0.78125rem; }
+  .reading-nav-bar > a, .reading-projects-toggle { padding: 7px 4px; font-size: 0.78125rem; }
   .contact-socials a { min-height: 44px; }
   .site-footer { display: block; min-height: 108px; font-size: 0.75rem; padding: 16px 0 24px; }
   .site-footer a { display: inline-flex; align-items: center; margin-top: 10px; min-height: 44px; }

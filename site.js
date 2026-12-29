@@ -69,7 +69,7 @@
   const navigationLinks = navigation ? [...navigation.querySelectorAll('.nav-tab')] : [];
   const pageSections = navigationLinks.map(link => document.querySelector(link.hash)).filter(Boolean);
   const readingNavigation = document.querySelector('.reading-nav');
-  const readingLinks = readingNavigation ? [...readingNavigation.querySelectorAll('.reading-nav-bar a')] : [];
+  const readingLinks = readingNavigation ? [...readingNavigation.querySelectorAll('.reading-nav-bar > a')] : [];
   const readingProjectsToggle = readingNavigation?.querySelector('.reading-projects-toggle');
   const readingProjectsDrawer = readingNavigation?.querySelector('.reading-projects-drawer');
   const readingDrawerLinks = readingProjectsDrawer ? [...readingProjectsDrawer.querySelectorAll('a')] : [];
