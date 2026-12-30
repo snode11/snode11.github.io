@@ -84,6 +84,7 @@ strong { font-weight: 700; }
 img { display: block; max-width: 100%; height: auto; }
 .inline-link { color: inherit; text-decoration-color: #93a48b; }
 .inline-link:hover { text-decoration-color: currentColor; }
+.inline-link .ui-icon { width: 13px; height: 13px; margin-left: 1px; vertical-align: -2px; }
 .ui-icon { display: inline-block; width: 17px; height: 17px; vertical-align: -3px; margin-left: 4px; }
 .svg-shared-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 .sr-only {
@@ -1301,7 +1302,8 @@ article.project { scroll-margin-top: var(--project-scroll-margin); }
 .project h3 { font-size: clamp(1.375rem, 2vw, 1.8125rem); letter-spacing: -.4px; margin-bottom: 6px; color: var(--ink); }
 .project-header > .project-domain { font-size: 0.8125rem; line-height: 1.5; font-weight: 600; color: #55634d; margin: 0 0 8px; }
 .project-header > .project-meta,
-.project-header > .project-mentor { font-size: 0.875rem; line-height: 1.5; margin: 5px 0; color: #55634d; }
+.project-header > .project-mentor,
+.project-header > .project-affiliation { font-size: 0.875rem; line-height: 1.5; margin: 5px 0; color: #55634d; }
 
 .project-body > p { font-size: 1rem; line-height: 1.62; margin: 11px 0; max-width: 68ch; }
 .project-body > .project-purpose {
