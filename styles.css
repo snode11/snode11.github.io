@@ -901,6 +901,15 @@ article.project { scroll-margin-top: var(--project-scroll-margin); }
   color: #24563a;
 }
 .education-marker.marker-review { background: #c39a2f; }
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 7px 0 2px;
+}
+.project-links .ui-icon { width: 14px; height: 14px; margin-left: 2px; }
+.project-links a,
 .manuscript-jump {
   display: inline-flex;
   align-items: center;
@@ -914,8 +923,10 @@ article.project { scroll-margin-top: var(--project-scroll-margin); }
   text-decoration: none;
   transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
+.project-links a[href="#wind-workspace"]::after,
 .manuscript-jump::after { content: " ↓"; font-size: 0.6875rem; margin-left: 3px; }
 .manuscript-jump.manuscript-jump-up::after { content: " ↑"; }
+.project-links a:hover,
 .manuscript-jump:hover {
   background: var(--yellow);
   border-color: #c39a2f;
@@ -1344,7 +1355,6 @@ article.project { scroll-margin-top: var(--project-scroll-margin); }
 }
 .meta-date { display: block; margin-top: 1px; color: var(--muted); font-size: 0.8125rem; font-weight: 400; }
 .text-link { display: inline-flex; align-items: center; min-height: 32px; color: #24563a; font-size: 0.8125rem; font-weight: 700; }
-.project-body > .project-repo-status { font-size: 0.8125rem; line-height: 1.55; color: var(--muted); margin: 8px 0 6px; }
 
 /* ==================== PROJECT DETAILS & SCREENSHOTS ==================== */
 .project-details { grid-column: 1 / -1; min-width: 0; margin-top: 6px; }
@@ -2457,6 +2467,7 @@ html[data-motion="paused"] .board-layer {
   .current-note::before { display: none; }
   .project { display: block; break-inside: auto; }
   .project-art { display: none; }
+  .project-links a[href^="#"] { display: none; }
   .project-body > .project-purpose { border-left-color: #666; }
   .tech-list li { background: none; border-color: var(--line); color: black; }
   .project-details { display: block; margin-top: 12px; }
@@ -2490,14 +2501,17 @@ html.initial-jump { scroll-behavior: auto; }
 /* Small chips and stand-alone links get a comfortable touch target on phones and tablets
    without changing how they look. Links inside sentences keep their size. */
 @media (pointer: coarse) {
+  .project-links { row-gap: 22px; margin-block: 12px; }
   .scene-btn, .motion-toggle, .project-index a,
   .has-reading-nav .details-collapse, .has-reading-nav .copy-email-btn { min-height: 44px; }
+  .project-links a,
   .manuscript-jump,
   .contact-socials a,
   .site-footer a,
   .profile-links a {
     position: relative;
   }
+  .project-links a::before,
   .manuscript-jump::before,
   .contact-socials a::before,
   .site-footer a::before,
@@ -2523,8 +2537,29 @@ html.initial-jump { scroll-behavior: auto; }
 }
 
 @media print {
+  @page { margin: 16mm 15mm; }
   /* The skip link is fixed-position and otherwise repeats over text on every printed page. */
   .skip-link { display: none !important; }
+  /* beforeprint opens every project detail, which would start the reveal animation at opacity 0
+     and print its first, invisible frame. */
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+
+  /* On-screen jumps and link icons mean nothing on paper; web addresses do. */
+  .manuscript-jump, .profile-links a[href^="#"], .ui-icon,
+  .manuscript-status.status-review::before { display: none !important; }
+  .project-links a[href^="http"], .contact-socials a[href^="http"] { padding: 0; border: 0; background: none; }
+  .project-links a[href^="http"]::after,
+  .contact-socials a[href^="http"]::after { content: ": " attr(href); font-weight: 400; }
+
+  /* Keep headings with the text they introduce and short entries on one page. */
+  h2, h3, h4, .section-heading, .project-header, .project-details summary { break-after: avoid; }
+  .project-header, .project-body > p, .manuscript-item, .education-entry, .applied-grid article, .metric-row { break-inside: avoid; }
+  .detail-group { break-inside: auto; }
+  .applied-grid { display: block; }
+  .manuscript-list { gap: 6px; }
+  .manuscript-item { padding-block: 2px; }
+  .applied-grid article + article { margin-top: 18px; }
+  p { orphans: 3; widows: 3; }
 }
 
 /* ==================== ILLUSTRATION STEP LINE ==================== */

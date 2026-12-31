@@ -174,6 +174,13 @@
   // someone reads on and come back when they need it.
   let lastTuckY = window.scrollY;
   let scrollTravel = 0;
+  let pendingJump = null;
+
+  function resetReadingBar() {
+    lastTuckY = Math.max(0, window.scrollY);
+    scrollTravel = 0;
+    readingNavigation?.classList.remove('is-tucked');
+  }
 
   // Decides whether the bar should be tucked away. Called on scroll while the bar is in use.
   //   travel      px moved in the current direction since the last turn (down > 0, up < 0)
@@ -191,7 +198,7 @@
   }
 
   function updateReadingBarTuck() {
-    if (!readingNavigation) return;
+    if (!readingNavigation || pendingJump) return;
     const y = Math.max(0, window.scrollY);
     const delta = y - lastTuckY;
     lastTuckY = y;
@@ -354,14 +361,16 @@
     refreshScrollThresholds();
     scheduleLocationUpdate();
   }, { passive: true });
-  window.addEventListener('hashchange', () => {
+  function handleHistoryJump() {
     setDrawerOpen(false);
+    if (pendingJump?.hash !== location.hash) {
+      const restoreY = pendingJump?.originHash === location.hash ? pendingJump.originY : undefined;
+      trackPageJump(location.hash, false, restoreY);
+    }
     scheduleLocationUpdate();
-  });
-  window.addEventListener('popstate', () => {
-    setDrawerOpen(false);
-    scheduleLocationUpdate();
-  });
+  }
+  window.addEventListener('hashchange', handleHistoryJump);
+  window.addEventListener('popstate', handleHistoryJump);
   window.addEventListener('load', () => {
     refreshScrollThresholds();
     updateLocation();
@@ -915,13 +924,17 @@
       viewerSize.textContent = zoomed ? 'Fit to screen' : 'Actual size';
       viewerSize.setAttribute('aria-pressed', String(zoomed));
       viewerViewport.setAttribute('aria-label', zoomed
-        ? 'Zoomed screenshot. Drag to pan or tap Fit to screen.'
+        ? 'Zoomed screenshot. Drag or use arrow keys to pan, or choose Fit to screen.'
         : 'Screenshot preview');
     }
 
     function fitHelpMessage() {
       const browseHint = screenshotLinks.length > 1 ? ' Use Prev/Next, arrow keys, or swipe to switch views.' : '';
       return `Fitted to screen. Click, double-tap, or pinch to zoom into full-resolution details.${browseHint}`;
+    }
+
+    function zoomedHelpMessage(pct = Math.round(scale * 100)) {
+      return `Zoomed (${pct}%). Drag, two-finger scroll, or use arrow keys to pan; click or choose Fit to screen to reset.`;
     }
 
     function fitImage(animate = false) {
@@ -955,7 +968,7 @@
       const prevScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
       isActualSizeMode = targetScale === 'actual' || Math.abs(clampedScale - actualScale) <= 0.005;
       const provisionalPct = Math.round((isActualSizeMode ? actualScale : clampedScale) * 100);
-      viewerHelp.textContent = `Zoomed (${provisionalPct}%). Drag to pan across the screenshot; click or choose Fit to screen to reset.`;
+      viewerHelp.textContent = zoomedHelpMessage(provisionalPct);
 
       const base = getBaseImageRect();
       const vpRect = viewerViewport.getBoundingClientRect();
@@ -979,7 +992,7 @@
       } else {
         scale = nextScale;
       }
-      viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag to pan across the screenshot; click or choose Fit to screen to reset.`;
+      viewerHelp.textContent = zoomedHelpMessage();
       applyTransform(animate);
     }
 
@@ -1025,22 +1038,14 @@
           isActualSizeMode = Math.abs(scale - nextActual) <= 0.005;
         }
         applyTransform(false);
-        if (scale > ZOOM_EPS) {
-          viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag or two-finger scroll to pan across the screenshot; click or choose Fit to screen to reset.`;
-        } else {
-          viewerHelp.textContent = fitHelpMessage();
-        }
+        viewerHelp.textContent = scale > ZOOM_EPS ? zoomedHelpMessage() : fitHelpMessage();
         return;
       }
       if (isActualSizeMode) {
         scale = getActualScale();
       }
       applyTransform(false);
-      if (scale > ZOOM_EPS) {
-        viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag or two-finger scroll to pan across the screenshot; click or choose Fit to screen to reset.`;
-      } else {
-        viewerHelp.textContent = fitHelpMessage();
-      }
+      viewerHelp.textContent = scale > ZOOM_EPS ? zoomedHelpMessage() : fitHelpMessage();
     }
 
     function loadScreenshotAt(index, swapAnim = false) {
@@ -1452,6 +1457,12 @@
     });
 
     imageViewer.addEventListener('cancel', event => {
+      if (viewerMoreMenu && !viewerMoreMenu.hidden) {
+        event.preventDefault();
+        setMoreOpen(false);
+        viewerMoreBtn?.focus({ preventScroll: true });
+        return;
+      }
       if (reducedMotion.matches) return;
       event.preventDefault();
       requestCloseViewer();
@@ -1466,16 +1477,75 @@
     });
 
     imageViewer.addEventListener('keydown', event => {
-      if (scale <= ZOOM_EPS && screenshotLinks.length > 1 && !event.altKey && !event.ctrlKey && !event.metaKey) {
-        if (event.key === 'ArrowLeft') {
+      if (event.key === 'Escape' && viewerMoreMenu && !viewerMoreMenu.hidden) {
+        event.preventDefault();
+        event.stopPropagation();
+        setMoreOpen(false);
+        viewerMoreBtn?.focus({ preventScroll: true });
+        return;
+      }
+      if (!event.altKey && !event.ctrlKey && !event.metaKey) {
+        if (scale > ZOOM_EPS && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
           event.preventDefault();
-          switchScreenshot(-1);
+          const step = event.shiftKey ? 180 : 72;
+          if (event.key === 'ArrowLeft') panX += step;
+          else if (event.key === 'ArrowRight') panX -= step;
+          else if (event.key === 'ArrowUp') panY += step;
+          else if (event.key === 'ArrowDown') panY -= step;
+          applyTransform(true);
           return;
         }
-        if (event.key === 'ArrowRight') {
-          event.preventDefault();
-          switchScreenshot(1);
-          return;
+        if (scale <= ZOOM_EPS && screenshotLinks.length > 1) {
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            switchScreenshot(-1);
+            return;
+          }
+          if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            switchScreenshot(1);
+            return;
+          }
+        }
+        if (!viewerSize.disabled && !viewerImage.hidden) {
+          if (document.activeElement === viewerViewport && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            if (scale > ZOOM_EPS) {
+              pendingZoomRequest = null;
+              fitImage(true);
+              viewerHelp.textContent = fitHelpMessage();
+            } else {
+              ensureFullResForZoom('actual', null, null);
+            }
+            return;
+          }
+          if (event.key === '+' || event.key === '=') {
+            event.preventDefault();
+            const nextTarget = scale <= ZOOM_EPS
+              ? Math.min(getActualScale(), 2)
+              : Math.min(getActualScale(), scale * 1.35);
+            ensureFullResForZoom(nextTarget, null, null);
+            return;
+          }
+          if ((event.key === '-' || event.key === '_') && scale > ZOOM_EPS) {
+            event.preventDefault();
+            const nextScale = scale / 1.35;
+            if (nextScale <= ZOOM_EPS) {
+              pendingZoomRequest = null;
+              fitImage(true);
+              viewerHelp.textContent = fitHelpMessage();
+            } else {
+              zoomToPoint(nextScale, null, null, true);
+            }
+            return;
+          }
+          if (event.key === '0' && scale > ZOOM_EPS) {
+            event.preventDefault();
+            pendingZoomRequest = null;
+            fitImage(true);
+            viewerHelp.textContent = fitHelpMessage();
+            return;
+          }
         }
       }
       if (event.key !== 'Tab') return;
@@ -1504,7 +1574,7 @@
         }
         scale = nextActual;
         applyTransform(false);
-        viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag to pan across the screenshot; click or choose Fit to screen to reset.`;
+        viewerHelp.textContent = zoomedHelpMessage();
         return;
       }
       if (scale > ZOOM_EPS) {
@@ -1525,7 +1595,7 @@
           isActualSizeMode = Math.abs(scale - nextActual) <= 0.005;
         }
         applyTransform(false);
-        viewerHelp.textContent = `Zoomed (${Math.round(scale * 100)}%). Drag to pan across the screenshot; click or choose Fit to screen to reset.`;
+        viewerHelp.textContent = zoomedHelpMessage();
         return;
       }
       const base = getBaseImageRect();
@@ -1744,32 +1814,51 @@
     }
   }
 
+  // Anchor travel belongs to the jump, not to the reader's next scroll gesture.
+  function trackPageJump(hash, highlight, restoreY) {
+    pendingJump?.cancel();
+    resetReadingBar();
+    let idleTimer;
+    const cancel = () => {
+      clearTimeout(idleTimer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scrollend', finish);
+      window.removeEventListener('wheel', cancel);
+      window.removeEventListener('touchmove', cancel);
+      window.removeEventListener('keydown', onKey);
+      pendingJump = null;
+      resetReadingBar();
+    };
+    const finish = () => {
+      // A final compositor scroll delta can arrive after Back stops a smooth jump.
+      if (restoreY !== undefined && window.scrollY !== restoreY) {
+        window.scrollTo({ top: restoreY, behavior: 'instant' });
+      }
+      cancel();
+      if (highlight) markArrival(hash);
+    };
+    const onKey = event => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) cancel();
+    };
+    const onScroll = () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(finish, 180);
+      window.addEventListener('scrollend', finish, { once: true });
+    };
+    pendingJump = { hash, cancel, originHash: location.hash, originY: window.scrollY };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', cancel, { passive: true });
+    window.addEventListener('touchmove', cancel, { passive: true });
+    window.addEventListener('keydown', onKey);
+    // A link to the current position can complete without any scroll event.
+    idleTimer = setTimeout(finish, 180);
+    if (restoreY !== undefined) window.scrollTo({ top: restoreY, behavior: 'instant' });
+  }
+
   for (const link of document.querySelectorAll('a[href^="#"]')) {
-    link.addEventListener('click', () => {
-      const hash = link.hash;
-      const startY = window.scrollY;
-      let done = false;
-      let idleTimer = 0;
-      let safetyTimer = 0;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        clearTimeout(idleTimer);
-        clearTimeout(safetyTimer);
-        window.removeEventListener('scroll', onScroll);
-        window.removeEventListener('scrollend', finish);
-        markArrival(hash);
-      };
-      const onScroll = () => {
-        clearTimeout(idleTimer);
-        idleTimer = setTimeout(finish, 180);
-      };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      if ('onscrollend' in window) window.addEventListener('scrollend', finish, { once: true });
-      idleTimer = setTimeout(() => {
-        if (Math.abs(window.scrollY - startY) < 2) finish();
-      }, 120);
-      safetyTimer = setTimeout(finish, 2200);
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      trackPageJump(link.hash, true);
     });
   }
 
@@ -1991,6 +2080,7 @@
       realign();
       requestAnimationFrame(() => {
         realign();
+        if (!readerScrolled) resetReadingBar();
         refreshScrollThresholds();
         updateLocation();
         document.documentElement.classList.remove('initial-jump');

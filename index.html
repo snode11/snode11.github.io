@@ -19,12 +19,12 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Eason Wu — AI undergraduate at BNBU. Computer vision, efficient machine learning, reinforcement learning, and scientific visualization on a cut-paper noticeboard.">
+  <meta property="og:image:alt" content="Eason Wu — AI undergraduate at BNBU. Research areas and three manuscripts in preparation, on crop distillation, data pruning, and online data selection for LLMs, on a cut-paper noticeboard.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Eason Wu · AI &amp; Visualization">
   <meta name="twitter:description" content="AI undergraduate at BNBU researching computer vision, efficient machine learning, reinforcement learning, and scientific visualization.">
   <meta name="twitter:image" content="https://snode11.github.io/assets/social-preview.png">
-  <meta name="twitter:image:alt" content="Eason Wu — AI undergraduate at BNBU. Computer vision, efficient machine learning, reinforcement learning, and scientific visualization on a cut-paper noticeboard.">
+  <meta name="twitter:image:alt" content="Eason Wu — AI undergraduate at BNBU. Research areas and three manuscripts in preparation, on crop distillation, data pruning, and online data selection for LLMs, on a cut-paper noticeboard.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>
     // Sets the noticeboard time of day before first paint; site.js keeps it current.
@@ -75,16 +75,27 @@
       "alternateName": "BNBU",
       "url": "https://www.bnbu.edu.cn/en/"
     },
-    "alumniOf": [
+    "memberOf": [
       {
-        "@type": "CollegeOrUniversity",
-        "name": "Beijing Normal-Hong Kong Baptist University",
-        "url": "https://www.bnbu.edu.cn/en/"
+        "@type": "OrganizationRole",
+        "roleName": "B.Sc. (Honours) student in Artificial Intelligence",
+        "startDate": "2023-09",
+        "memberOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Beijing Normal-Hong Kong Baptist University",
+          "url": "https://www.bnbu.edu.cn/en/"
+        }
       },
       {
-        "@type": "CollegeOrUniversity",
-        "name": "Yonsei University",
-        "url": "https://www.yonsei.ac.kr/en_sc/index.do"
+        "@type": "OrganizationRole",
+        "roleName": "Exchange student",
+        "startDate": "2026-02",
+        "endDate": "2026-06",
+        "memberOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Yonsei University",
+          "url": "https://www.yonsei.ac.kr/en_sc/index.do"
+        }
       }
     ],
     "knowsAbout": [
@@ -104,8 +115,8 @@
   <link rel="preload" href="assets/fonts/nunito-sans-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/nunito-sans-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=ac68d185791f">
-  <script src="site.js?v=549753c522a9" defer></script>
+  <link rel="stylesheet" href="styles.css?v=6cd9154c79dd">
+  <script src="site.js?v=bb8a587d5697" defer></script>
   <script src="scenes.js?v=af9451fc9226" defer></script>
 </head>
 <body>
@@ -477,10 +488,14 @@
             <p class="project-meta">Visiting Student, <a class="inline-link" href="https://www.cuhk.edu.hk/english/" target="_blank" rel="noopener noreferrer">CUHK</a><span class="meta-date">Since August 2026</span></p>
             <p class="project-mentor">Project lead: <a class="inline-link" href="https://www.math.cuhk.edu.hk/people/academic-staff/nengwan" target="_blank" rel="noopener noreferrer">Dr. Neng Wan</a></p>
             <p class="project-affiliation">Part of a government-funded <a class="inline-link" href="https://research.cuhk.edu.hk/en/projects/intelligent-monitoring-and-diagnosis-system-for-wind-turbine-blad/" target="_blank" rel="noopener noreferrer">CUHK project on wind turbine blade monitoring&nbsp;<img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a> (HK&nbsp;ITF&nbsp;PRP/033/23FX)</p>
+            <p class="project-links">
+              <a aria-label="GitHub — Wind Farm code and Blender extension" href="https://github.com/snode11/wind-farm-blender" target="_blank" rel="noopener noreferrer">GitHub<img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+              <a href="#wind-workspace">Screenshots</a>
+            </p>
           </header>
 
           <div class="project-body">
-            <p class="project-purpose">How much of a moving turbine blade can a camera or radar see? This project uses simulated turbines to study blade motion, sensor placement, differentiable blade modeling and the limits of shape estimates.</p>
+            <p class="project-purpose">This project uses simulated turbines to study how much of a moving blade a camera or radar can see. It covers blade motion, sensor placement, differentiable blade modeling and the limits of shape estimates.</p>
             <p class="project-contribution"><strong>My contribution.</strong> I built the Blender frontend for replaying saved FAST.Farm results, reconstructed blades from camera images, led extension studies on the differentiable blade world model, worked on X100 radar simulation, and ran the early reinforcement-learning comparisons.</p>
             <ul class="tech-list" aria-label="Technologies and methods">
               <li>FAST.Farm / OpenFAST</li>
@@ -488,7 +503,6 @@
               <li>3D reconstruction</li>
               <li>MAPPO</li>
             </ul>
-            <p class="project-repo-status"><a class="inline-link" href="https://github.com/snode11/wind-farm-blender" target="_blank" rel="noopener noreferrer">Code and Blender extension on GitHub&nbsp;<img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a></p>
           </div>
 
           <section class="project-preview" id="wind-workspace" aria-labelledby="wind-preview-heading">
@@ -527,11 +541,12 @@
             <div class="details-content">
               <div class="detail-group">
                 <h4>Wind direction, waves and loads</h4>
-                <p>The project’s FAST.Farm cases include changing onshore winds and a fixed offshore monopile with oblique inflow, waves and flexible blades. In one three-turbine simulation (seed 73, 300 s window), yawing the middle turbine by +20° raised average farm power by <strong>0.833%</strong> while raising downstream blade-root equivalent fatigue loads by <strong>21.66%–26.31%</strong>. The comparison covers one wind seed and a short observation window.</p>
+                <p>The project’s FAST.Farm cases include changing onshore winds and a fixed offshore monopile with oblique inflow, waves and flexible blades. In one three-turbine simulation (seed 73, 300&nbsp;s window), yawing the middle turbine by +20° raised average farm power by <strong>0.833%</strong> while raising downstream blade-root equivalent fatigue loads by <strong>21.66%–26.31%</strong>. The comparison covers one wind seed and a short observation window.</p>
               </div>
               <div class="detail-group">
                 <h4>Differentiable blade world model</h4>
-                <p>In a single-turbine study, the project recovered an imposed stiffness change when the affected span was known and a healthy reference run was available, whereas changes to the inner and outer halves of that span produced nearly indistinguishable tip motion (0.0926 mm RMS residual vs. 8.619 mm whole-span response). In follow-up extension studies, I evaluated the frozen model on held-out wind seeds (<strong>2.21%–2.98% NRMSE</strong>, 10/13 nominal 90% coverage), mapped out-of-regime failure at 14 m/s pitched operation (~37% NRMSE), derived camera accuracy budgets (<strong>12.94–14.84 mm</strong> per point at 30 fps for 2σ detection of 1% stiffness loss), and tested a modal-frequency route (mesh convergence &lt;0.41% and preliminary blind-test window budgets).</p>
+                <p>In a single-turbine study, the project recovered an imposed stiffness change when the affected span was known and a healthy reference run was available. Changes to the inner and outer halves of that span, however, produced nearly indistinguishable tip motion (0.0926&nbsp;mm RMS residual vs. 8.619&nbsp;mm whole-span response).</p>
+                <p>In follow-up studies, I evaluated the frozen model on held-out wind seeds (<strong>2.21%–2.98% NRMSE</strong>), checked its uncertainty estimates (nominal 90% intervals covered 10 of 13 cases), and found that it breaks down in pitched operation at 14&nbsp;m/s (~37% NRMSE). I also derived how accurate each camera point would need to be (<strong>12.94–14.84&nbsp;mm</strong> at 30&nbsp;fps for 2σ detection of a 1% stiffness loss) and tested a modal-frequency route (mesh convergence &lt;0.41% and preliminary blind-test window budgets).</p>
               </div>
               <div class="detail-group">
                 <h4>Seeing the tip with X100</h4>
@@ -557,7 +572,8 @@
             <div class="details-content">
               <div class="detail-group">
                 <h4>Recovering shape from camera views</h4>
-                <p>I fitted a three-blade model to calibrated image contours using 13 variables for rotor angle, blade pitch and flapwise/edgewise bending. In a separate single-blade study across six frames from three simulated videos, a 19-parameter B-spline model cut mean surface distance from <strong>0.349 m to 0.184 m</strong> relative to a prior-only baseline, though fitted dimensions near the root degraded and full-shape accuracy remains open. Separately, I implemented a hub-constrained total least squares clearance estimator that reduced blade-tip–tower clearance MAE from <strong>4.27 m to 0.78 m</strong> over secant extrapolation on development data from a three-turbine simulation. It has not been tested in the field.</p>
+                <p>I fitted a three-blade model to calibrated image contours using 13 variables for rotor angle, blade pitch and flapwise/edgewise bending. In a separate single-blade study using six frames from three simulated videos, a 19-parameter B-spline model cut mean surface distance from <strong>0.349&nbsp;m to 0.184&nbsp;m</strong> relative to a prior-only baseline. Fitted dimensions near the root got worse, and full-shape accuracy remains an open question.</p>
+                <p>I also implemented a hub-constrained total least squares estimator for the clearance between blade tip and tower. On development data from a three-turbine simulation, it reduced MAE from <strong>4.27&nbsp;m to 0.78&nbsp;m</strong> compared with secant extrapolation. It has not been tested in the field.</p>
                 <div class="metric-strips" aria-label="Simulated error comparisons">
                   <div class="metric-row" data-metric-bar>
                     <div class="metric-head">
@@ -591,13 +607,13 @@
               </div>
               <div class="detail-group">
                 <h4>Learning to control yaw</h4>
-                <p>In my early reinforcement-learning experiments in 32-turbine FLORIS across five seeds, I compared local and centralized critic inputs and explored observations and control intervals, auditing executed actions and power output to verify no consistent gain over the zero-yaw baseline. A collaborator independently implemented and ran the later MAPPO training.</p>
+                <p>In early reinforcement-learning experiments with a 32-turbine FLORIS simulation, I compared local and centralized critic inputs across five seeds and explored different observations and control intervals. I audited the executed actions and power output, and found no consistent gain over the zero-yaw baseline. A collaborator independently implemented and ran the later MAPPO training.</p>
               </div>
             </div>
             <section class="project-gallery" id="wind-camera-views" aria-labelledby="wind-gallery-heading">
               <div class="gallery-heading">
                 <h4 id="wind-gallery-heading">Camera inspection</h4>
-                <span>Actual application screenshot</span>
+                <span>Application screenshot</span>
               </div>
               <figure class="workspace-shot">
                 <a class="screenshot-link" href="assets/wind-camera-inspection.webp" target="_blank" rel="noopener noreferrer" data-screenshot data-preview="assets/wind-camera-inspection-1600.webp" data-title="Synchronized three-camera inspection" data-short-title="3-camera" aria-label="View the three-camera inspection screenshot">
@@ -798,7 +814,7 @@
           </header>
 
           <div class="project-body">
-            <p class="project-purpose">When training time is fixed, which examples deserve another pass? The original OrderDP method (ICLR 2026) revisits the examples a model currently gets most wrong. That helps with rare classes the model has not learned yet, but it can also latch onto mislabeled examples. We study when this goes wrong and test a selection rule that damps extreme outliers while keeping more of the data in play, on image classifiers and on language-model fine-tuning.</p>
+            <p class="project-purpose">When training time is fixed, which examples deserve another pass? The original OrderDP method (ICLR 2026) revisits the examples a model currently gets most wrong. That helps with rare classes the model has not learned yet, but it can also latch onto mislabeled examples. We study when this goes wrong and test a selection rule designed to limit the influence of extreme outliers while keeping more of the data in use. The experiments cover image classification and language-model fine-tuning.</p>
             <p class="project-contribution"><strong>My contribution.</strong> I ran the experiments on our servers, including a 354-run image-classification study, 138 follow-up runs on noisy labels and transfer, and a 403-run language-model study of an online selector I developed. I also prepared the journal-extension manuscript draft from my advisor’s proposal and revised the research plans and reports.</p>
             <p class="result-context">Results will be shared after publication.</p>
             <ul class="tech-list" aria-label="Technologies and methods">
@@ -814,7 +830,7 @@
             <div class="details-content">
               <div class="detail-group">
                 <h4>Research question and experiments</h4>
-                <p>We study where top-<em>q</em> selection breaks down and test retention-aware local rank replacement against hard truncation across vision benchmarks and language-model fine-tuning. The work spans a 354-run CIFAR-100 study under the conference protocol, 280-checkpoint scaling checks, noisy-label transfer runs and language-model online selection.</p>
+                <p>We ask where top-<em>q</em> selection breaks down, and compare retention-aware local rank replacement with hard truncation across vision benchmarks and language-model fine-tuning. The work includes a 354-run CIFAR-100 study under the conference protocol, 280-checkpoint scaling checks, noisy-label transfer runs and language-model online selection.</p>
               </div>
               <div class="detail-group">
                 <h4>How the study is set up</h4>
@@ -826,8 +842,8 @@
                 <p>The scaling checks cover <strong>280 frozen checkpoints</strong> spanning ResNet-50, 3× training budgets, InfoBatch and single-seed ImageNet-1K. Exact two-center enumeration and 24 fixed-order audits examine when high-loss selection amplifies outliers.</p>
               </div>
               <div class="detail-group">
-                <h4>Shared-GPU contention and protocol discipline</h4>
-                <p>The formal matrix runs on shared GPUs, where other jobs can starve a wall-clock run of updates. When any run in a paired group fell below a throughput floor, the whole group was rerun, so every method in a comparison is replaced together. Formal proofs for the journal draft are in progress.</p>
+                <h4>Keeping runs on shared GPUs comparable</h4>
+                <p>The formal runs share GPUs with other jobs, which can leave a wall-clock run with too few updates. When any run in a paired group fell below a throughput floor, the whole group was rerun, so every method in a comparison was replaced together. Formal proofs for the journal draft are in progress.</p>
               </div>
               <div class="detail-group">
                 <h4>Counting the cost of online selection in LLMs</h4>
@@ -1020,12 +1036,15 @@
             <p class="project-domain">Computer vision &amp; knowledge distillation</p>
             <p class="project-meta">Independent final-year project (completed Nov 2026) &amp; ongoing empirical study<span class="meta-date">Since August 2026</span></p>
             <p class="project-mentor">Supervised by <a class="inline-link" href="https://staff.bnbu.edu.cn/chenhaowang/en" target="_blank" rel="noopener noreferrer">Dr. Chenhao Wang</a></p>
-            <p class="project-manuscript-note"><a class="manuscript-jump manuscript-jump-up" href="#manuscripts">IJCAI 2027 manuscript in prep</a></p>
+            <p class="project-links">
+              <a class="manuscript-jump manuscript-jump-up" href="#manuscripts">IJCAI 2027 manuscript in prep</a>
+              <a aria-label="GitHub — LeafLab code" href="https://github.com/snode11/leaflab" target="_blank" rel="noopener noreferrer">GitHub<img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+            </p>
           </header>
 
           <div class="project-body">
-            <p class="project-purpose">Fine-grained recognition means telling apart closely related categories, such as bird species, aircraft variants, car models or flower species. LeafLab studies how a large “teacher” model can train a compact “student” model by also showing it fixed-grid crops of each image, using controlled target substitutions to ask what actually drives the gains and when crop-level guidance stops helping.</p>
-            <p class="project-contribution"><strong>My contribution.</strong> I designed and built the distillation frameworks, planned and ran a controlled evaluation of 1,105 trained models across bird, aircraft and car benchmarks, fixing each study’s comparisons before making its new test predictions. I also completed the Flowers-102 multi-view study and built an app for inspecting individual predictions.</p>
+            <p class="project-purpose">Fine-grained recognition means telling apart closely related categories, such as bird species, aircraft variants, car models or flower species. LeafLab studies how a large “teacher” model can train a compact “student” model by also showing it fixed-grid crops of each image. Controlled target substitutions test what drives any gains and when crop-level guidance stops helping.</p>
+            <p class="project-contribution"><strong>My contribution.</strong> I designed and built the distillation frameworks, then planned and ran a controlled evaluation of 1,105 trained models across bird, aircraft and car benchmarks. I fixed each study’s comparisons before making its new test predictions. I also completed the Flowers-102 multi-view study and built an app for inspecting individual predictions.</p>
             <p class="result-context">Results will be shared after publication.</p>
             <ul class="tech-list" aria-label="Technologies and methods">
               <li>Knowledge distillation</li>
@@ -1033,7 +1052,6 @@
               <li>BatchNorm analysis</li>
               <li>Qwen3-VL LoRA</li>
             </ul>
-            <p class="project-repo-status"><a class="inline-link" href="https://github.com/snode11/leaflab" target="_blank" rel="noopener noreferrer">Code on GitHub&nbsp;<img class="ui-icon" src="assets/icon-external.svg" width="24" height="24" alt="" aria-hidden="true"></a></p>
           </div>
 
           <details class="project-details">
@@ -1283,7 +1301,7 @@
               </div>
               <div class="detail-group">
                 <h4>From a place match to a route</h4>
-                <p>The classifier proposes a location. Android uses Dijkstra’s algorithm to plan a route through confirmed doorways and floor connections. AprilTags align the map with the camera view, and ARCore tracks movement from there. The reported image scores measure place recognition.</p>
+                <p>The classifier proposes a location. Android uses Dijkstra’s algorithm to plan a route through confirmed doorways and floor connections. AprilTags align the map with the camera view, and ARCore tracks movement from there. The reported image scores measure place recognition only.</p>
               </div>
             </div>
             <button class="details-collapse" type="button">Collapse section <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></button>
@@ -1295,7 +1313,7 @@
           <div class="applied-grid">
             <article>
               <h4>Academic Registry QA</h4>
-              <p>For a three-person course project, I built the retrieval backend for a chatbot that answers questions about BNBU academic policies. It searches 7,150 passages from 514 sources. I later used RRF to combine multilingual E5/FAISS and BM25 rankings, added filters for programme and entry year, and reranked results with a cross-encoder. I evaluated the system offline.</p>
+              <p>For a three-person course project, I built the retrieval backend for a chatbot that answers questions about BNBU academic policies. It searches 7,150 passages from 514 sources. I later used RRF to combine multilingual E5/FAISS and BM25 rankings, added filters for program and entry year, and reranked results with a cross-encoder. I evaluated the system offline.</p>
               <ul class="applied-results applied-metric-list">
                 <li class="metric-row" data-metric-bar>
                   <div class="metric-head">
@@ -1425,7 +1443,7 @@
       </section>
 
       <footer class="site-footer">
-        <p>© 2026 Eason Wu</p>
+        <p>© 2026–2027 Eason Wu</p>
         <a href="#top">Back to top <img class="ui-icon" src="assets/icon-up.svg" width="24" height="24" alt="" aria-hidden="true"></a>
 
         <img class="cartman-corner" src="assets/noticeboard-cartman-512.webp" width="512" height="512" loading="lazy" decoding="async" alt="" aria-hidden="true">
